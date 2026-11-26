@@ -342,11 +342,14 @@ RPRED_ON = False
 #   HIS 1124/1125 fdm3-htf-oracle's two VWAP columns on the far right, ws5 then ws10 - docs/fdm3/fdm3_vwap.py has his
 #   words, his answers and the rule. Per TF six int16 (% x 100, low byte first): lo udist, lo vdist, lo ldist, hi udist,
 #   hi vdist, hi ldist. They read no trade, so every state carries the same bytes. None on fdm3-oracle.
-VW_TFS = (5,) if HTF else ()     # HIS 1125 *"drop the ws10Mage column"* - ws5 only
-#   HIS 1125 the VWAP block, per TF: 'ws5 vw pct' 6 int16 (the short cell lo u, lo v, hi l from the 1m low, then the
-#   long cell hi u, hi v, lo l from the 1m high), 'ws5 vw diff' 6 int16 on the printed values and 6 on their DEMA 2,
-#   then a 2-byte reversal mask - 38 bytes. The page shows the short cell on the short trade, the long cell on the long
-VW_LAY = {'pct': 0, 'raw': 12, 'dema': 24, 'flags': 36}
+#   HIS 1126 *"drop the ws5 vw diff column"* / *"clone ws5 vw pct to a ws4 vw pct column, that will occupy the space where
+#   ws5 vw diff was"*: ws5 then ws4, the same rule on each TF's own sweep pivots
+VW_TFS = (5, 4) if HTF else ()   # HIS 1125 *"drop the ws10Mage column"*, HIS 1126 the ws4 clone
+#   HIS 1125 the VWAP block, per TF: 'ws{TF} vw pct' 6 int16 (the short cell lo u, lo v, lo l from the 1m low, then the
+#   long cell hi u, hi v, hi l from the 1m high) - 12 bytes. The page shows the short cell on the short trade, the long
+#   cell on the long
+VW_LAY = {'pct': 0}
+VW_N = 12                        # bytes per TF
 #   HIS 1125 the l rows. 0, THE DEFAULT SINCE HIS 1125 BANK (*"8796 can be banked ... make this the machine"*): his clone
 #   *"swap `lo l` and `hi l` back to their original trades (short and long respectively)"*, after *"I think I've errored
 #   when I requested the swap"*. 1 is the swap he retracted (*"swap the `lo l` table rows with `hi l`"*), kept only so
@@ -356,7 +359,7 @@ VW_SWAP = os.environ.get('FDM3_VW_SWAP', '0') == '1'
 #   value, rounded to 1dp"*, his answer *"The b9's read"*: the r the b9 band is placed from (ifp_value at the print bar),
 #   x 10 as an int16 per line, -32768 none. fdm3-htf-oracle only; his answer *"Taller rows"*: 66 px
 RL_BYTES = 2 * len(LINES) if HTF else 0
-VW_BYTES = 38 * len(VW_TFS)
+VW_BYTES = VW_N * len(VW_TFS)
 VW_NOTE = []                    # the start-up's VWAP lines, one per TF - a list so the child can hand it back
 STRIDE = (len(LINES) + 2 * len(SUMS) + len(LINES) + len(SUMS) + VW_BYTES + RL_BYTES
           + len(LINES) + 3 + len(MNR_TOPS))      # bytes per row:
@@ -1078,12 +1081,9 @@ def build():
             VW_NOTE.append('ws%d: %d sweep pivots (%d LOW, %d HIGH), multiplier %.2f, rows with both VWAPs printing %d of %d, '
                            'first %s' % (t, len(_pv), sum(p['side'] < 0 for p in _pv), sum(p['side'] > 0 for p in _pv),
                                          VW.MULT, int(_both.sum()), len(prt), ln.U(prt[int(np.argmax(_both))])))
-            for blk_ in ('pct', 'raw', 'dema'):
-                for q in range(6):
-                    v = _vr[blk_][:, q].astype(np.int16)
-                    VWC += [(v & 0xFF).astype(np.uint8).view(np.int8), (v >> 8).astype(np.int8)]
-            _f = _vr['flags'].astype(np.uint16)
-            VWC += [(_f & 0xFF).astype(np.uint8).view(np.int8), (_f >> 8).astype(np.uint8).view(np.int8)]
+            for q in range(6):
+                v = _vr['pct'][:, q].astype(np.int16)
+                VWC += [(v & 0xFF).astype(np.uint8).view(np.int8), (v >> 8).astype(np.int8)]
         assert len(VWC) == VW_BYTES, (len(VWC), VW_BYTES)
     RLC = []                                     # HIS 1125 the r line, the same in every state
     if RL_BYTES:
@@ -1287,7 +1287,7 @@ O_TA = 0                                        # the TO/AW code per line
 O_TACNT = O_TA + len(LINES)                     # per sum, its TO count then its AW count
 O_XC = O_TACNT + 2 * len(SUMS)                  # the cross code per line
 O_TOEXF = O_XC + len(LINES)                     # per sum, how many of its lines read TO(exf)
-O_VW = O_TOEXF + len(SUMS)                      # HIS 1124/1125 the VWAP block, 38 bytes per TF (VW_LAY), none on fdm3-oracle
+O_VW = O_TOEXF + len(SUMS)                      # HIS 1124/1125 the VWAP block, VW_N bytes per TF (VW_LAY), none on fdm3-oracle
 O_RL = O_VW + VW_BYTES                          # HIS 1125 the r line, 2 bytes per line, none on fdm3-oracle
 O_UD = O_RL + RL_BYTES                          # HIS 1116 the up/dn pair per line
 O_SL = O_UD + len(LINES)                        # HIS 1115 SL% x 100, an int16
@@ -1559,7 +1559,7 @@ META = json.dumps({
     'xreopen': X_REOPEN, 'ereopen': E_REOPEN, 'xres': list(XRES), 'pivots': PIVOTS,
     #   HIS 1116: where the up/dn block starts, so a reader is told rather than re-deriving the layout
     'updn': O_UD,
-    'vw': O_VW, 'vwtfs': list(VW_TFS), 'vwlay': VW_LAY,     # HIS 1124/1125 where the VWAP block starts, its TFs, its layout
+    'vw': O_VW, 'vwtfs': list(VW_TFS), 'vwlay': VW_LAY, 'vwn': VW_N,     # HIS 1124/1125 where the VWAP block starts, its TFs, its layout
     'vwcell': 'wick' if VW_SWAP else 'wick_own',
     'rl': O_RL if RL_BYTES else None})          # HIS 1125 where the r line starts; None = no r line   # HIS 1125 the 1m-wick cells, l rows swapped or not; none = older
 
@@ -1692,7 +1692,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.4 system-ui,-appl
      colour the "lo/hi v:value" white"* - the whole line takes the colour; white is the page's flip white   */
 .row div span.vp.vg{color:var(--grn)}
 .row div span.vp.vr{color:var(--red)}
-.row div span.vp.vw{color:var(--flip)}
+.row div span.vp.vw{color:var(--xc);font-weight:700}   /* HIS 1125 *"swap the white with  bold yellow"* - the page's yellow */
 .row div.vd{display:grid;grid-template-columns:repeat(3,46px);grid-auto-rows:16px;justify-content:center;align-content:center}
 .row div.vd span{text-align:right;font-weight:400;white-space:pre}
 .row div.vd span.vu{color:var(--grn)}
@@ -1736,9 +1736,10 @@ body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.4 system-ui,-appl
 <tr><td id="what">fdm3-oracle - SL%, r-pred ws1 to ws15, M-no-rev, plus the ws16-22 and ws23-30 sums, emerging, on closed-prev ws1 bars, with towards/away</td></tr></table>
 </div></div>
 </div><script>
+let VDIFF = false, VSZ = 38;   // set from the meta before the rows are built (HIS 1126)
 let RH = 50;            // row height, px - three lines: the number, TO / AW, then the crosses (HIS 1110)
 const VWW = 104;        // px, 'ws5 vw pct' - its widest line, "lo u: -10.00" at 13px is 86 px; MINE
-const VDW = 150;        // px, 'ws5 vw diff' - three fixed 46 px columns, each "-10.00" at 13px; MINE
+const VDW = 150;        // px, 'ws5 vw diff' - three fixed 46 px columns; only a page built before HIS 1126 *"drop the ws5 vw diff column"*
 //   HIS 1125 *"drop 'dist' from the labels"*, then *"swap the `lo l` table rows with `hi l`, and vice versa"*
 const VWQ = [['lo u', 'lo v', 'hi l'], ['hi u', 'hi v', 'lo l']];   // the short cell, the long cell
 const VWQ0 = [['lo u', 'lo v', 'lo l'], ['hi u', 'hi v', 'hi l']];  // HIS 1125 clone 'wick_own', or a page before the swap
@@ -1822,13 +1823,18 @@ function ensurePool(n) {
       if (c && c <= NL && meta.rl != null) { d.rv = document.createElement('span'); d.rv.className = 'rv'; d.insertBefore(d.rv, d.ta); }
       cells.push(d);
     }
-    const vws = [];                     // HIS 1125 per TF: the pct cell (3 lines) and the diff cell (2 x 3 table)
+    const vws = [];                     // HIS 1125 per TF: the pct cell (3 lines), and the diff cell on a page built before HIS 1126
     for (const _ of (meta.vwtfs || [])) {
       const v = document.createElement('div'); v.ls = [];
       for (let q = 0; q < 3; q++) { const b = document.createElement('span'); b.className = 'vp'; v.appendChild(b); v.ls.push(b); }
-      const d = document.createElement('div'); d.className = 'vd'; d.ls = [];
-      for (let q = 0; q < 6; q++) { const b = document.createElement('span'); d.appendChild(b); d.ls.push(b); }
-      el.appendChild(v); el.appendChild(d); vws.push([v, d]);
+      el.appendChild(v);
+      let d = null;
+      if (VDIFF) {
+        d = document.createElement('div'); d.className = 'vd'; d.ls = [];
+        for (let q = 0; q < 6; q++) { const b = document.createElement('span'); d.appendChild(b); d.ls.push(b); }
+        el.appendChild(d);
+      }
+      vws.push([v, d]);
     }
     body.appendChild(el); pool.push({el, cells, mcs, slc, vws, i: -1, ok: false});
   }
@@ -1953,9 +1959,8 @@ function draw() {
     const po = ((i - 1) % BLOCK) * NS;
     let vok = true;
     for (let k = 0; k < p.vws.length; k++) {
-      const [v, d] = p.vws[k], b0 = o + meta.vw + 38 * k;
+      const [v, d] = p.vws[k], b0 = o + meta.vw + VSZ * k;
       v.className = (k === 0 ? 'sx' : '') + (blk ? '' : ' w');
-      d.className = 'vd' + (blk ? '' : ' w');
       for (let q = 0; q < 3; q++) {
         if (!blk) { v.ls[q].textContent = q === 0 ? '·' : NB; v.ls[q].className = 'vp'; continue; }
         const x = i16(b0 + L.pct + 2 * (vq0 + q));
@@ -1967,7 +1972,7 @@ function draw() {
           else if (q === 1) {                              // v crossing 0 since the last row: white. MINE: 0.00 is not under
             if (!pblk) vok = i === 0;
             else {
-              const pb = po + meta.vw + 38 * k + L.pct + 2 * (vq0 + q);
+              const pb = po + meta.vw + VSZ * k + L.pct + 2 * (vq0 + q);
               const y = (pblk[pb + 1] << 8) | (pblk[pb] & 255);
               if (y !== -32768 && (y < 0) !== (x < 0)) c = ' vw';
             }
@@ -1975,6 +1980,8 @@ function draw() {
         }
         v.ls[q].className = 'vp' + c;
       }
+      if (!d) continue;
+      d.className = 'vd' + (blk ? '' : ' w');
       const fl = blk ? ((blk[b0 + L.flags] & 255) | ((blk[b0 + L.flags + 1] & 255) << 8)) : 0;
       for (let r = 0; r < 2; r++) {                 // row 1 the printed values, row 2 their DEMA 2
         for (let q = 0; q < 3; q++) {
@@ -2049,7 +2056,9 @@ async function init() {
     ? 'fdm3-htf-oracle - ws20 to ws30, ws45, ws60, ws90, ws120, ws240 on 1-minute rows, with towards/away and b9'
     : document.getElementById('what').textContent; }
   const NV = (meta.vwtfs || []).length;   // HIS 1124/1125 the VWAP columns, far right
-  const heads = meta.htf ? ['ws1 time (UTC)'].concat(meta.lines, [].concat(...(meta.vwtfs || []).map(t => ['ws' + t + ' vw pct', 'ws' + t + ' vw diff'])))
+  VDIFF = !!(meta.vwlay && meta.vwlay.raw != null);   // HIS 1126 the diff column is dropped; a page built before it still has one
+  VSZ = meta.vwn || 38;                                 // bytes per VWAP TF; 38 on a page built before HIS 1126
+  const heads = meta.htf ? ['ws1 time (UTC)'].concat(meta.lines, [].concat(...(meta.vwtfs || []).map(t => VDIFF ? ['ws' + t + ' vw pct', 'ws' + t + ' vw diff'] : ['ws' + t + ' vw pct'])))
                          : ['ws1 time (UTC)', 'SL%'].concat(meta.lines, meta.mnrs, meta.sums);
   for (const h of heads) { const d = document.createElement('div'); d.textContent = h; hd.appendChild(d); }
   if (NV) hd.children[1 + NL].className = 'sx';
@@ -2062,9 +2071,9 @@ async function init() {
   //   the box narrows by the two dropped columns, less the SL% column
   //   HIS 1117: the one wide M-no-rev column becomes two skinny ones
   const inner = box.firstElementChild;
-  const tw = meta.htf ? TW + NL * CW + NV * (VWW + VDW) : TW + SLW + NC * CW + meta.mnrs.length * MNRW;
+  const tw = meta.htf ? TW + NL * CW + NV * (VWW + (VDIFF ? VDW : 0)) : TW + SLW + NC * CW + meta.mnrs.length * MNRW;
   inner.style.setProperty('--gt', meta.htf ? 'minmax(' + TMIN + 'px,1fr) repeat(' + NL + ',' + CW + 'px)'
-                          + (NV ? ' repeat(' + NV + ',' + VWW + 'px ' + VDW + 'px)' : '')
+                          + (NV ? ' repeat(' + NV + ',' + VWW + 'px' + (VDIFF ? ' ' + VDW + 'px' : '') + ')' : '')
     : 'minmax(' + TMIN + 'px,1fr) ' + SLW + 'px repeat(' + NL + ',' + CW + 'px) repeat(' +
       meta.mnrs.length + ',' + MNRW + 'px) repeat(' + (NC - NL) + ',minmax(' + SMIN + 'px,' + CW + 'px))');
   //   after the body's height, so the vertical scrollbar is in the box's width

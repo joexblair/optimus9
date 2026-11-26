@@ -2767,3 +2767,14 @@ a2ccac6b5c27  then 8796 can be banked, spec updates, commit push all. make this 
 8123d9e14e9b  8796 is the correct mech
 8cee1427124b  I think I've errored when I requested the swap of `lo l` and `hi l`
 ca2a18665df6  thanks buddy
+38fb11d77b54  bank the vwap and sweep pivots updates also. vwap has these knobs: fdm3-vwap-src and fdm3-vwap-band-mult. if you can think of any sweep-pivot knobs, add them to the spec
+d74367a97e57  bank the vwap and sweep pivots updates also
+6bc11d9c9e65  vwap has these knobs: fdm3-vwap-src and fdm3-vwap-band-mult
+34505a331a02  bank the vwap and sweep pivots updates also. vwap has these knobs: fdm3-vwap-src and fdm3-vwap-band-mult
+2cb3fae745c1  if you can think of any sweep-pivot knobs, add them to the spec
+249a1677c7e8  in fdm3-htf-oracle, you're currently printing the hi v and lo v crosses using a white font. swap the white with bold yellow
+c4486f0902dd  swap the white with bold yellow
+7a5b7d457c39  on src:close
+a9be4b29d82a  change the band multiplier to 1.7
+5e3c6b8962e7  drop the ws5 vw diff column
+91b82cd11ed3  clone ws5 vw pct to a ws4 vw pct column, that will occupy the space where ws5 vw diff was

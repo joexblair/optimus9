@@ -119,6 +119,13 @@ TA_LIFT = os.environ.get('W_FDM3_TA_LIFT', 'v4')
 #   BANKED 1122 at '6,6,9' - his *"this is good - bank it, commit push, update the docs.  make this the machine"* on
 #   8794, which runs it. 'db' (the stored row, 8793's 1121 bank) is off-ruled now.
 ORACLE_R_CFG = os.environ.get('W_FDM3_ORACLE_R_CFG', '6,6,9')
+
+#   ── fdm3-vwap, fdm3-htf-oracle's ws5 VWAP column (fdm3_vwap.py) ──────────────────────────────────────────────────
+#   HIS 1125 *"bank the vwap and sweep pivots updates also.  vwap has these knobs: fdm3-vwap-src and
+#   fdm3-vwap-band-mult"*. The source is the 1-minute candle price the VWAP and its standard deviation are summed on,
+#   his *"change the band multiplier to 1.7, on src:close"*; built: close, high, low, hl2, hlc3
+VWAP_SRC = os.environ.get('W_FDM3_VWAP_SRC', 'close')          # his `fdm3-vwap-src`
+VWAP_BAND_MULT = _knob('VWAP_BAND_MULT', 1.7)                   # his `fdm3-vwap-band-mult`, standard deviations
 #   HIS 1119 `fdm3-small-trade`: *"highband lines printing TO(exf) during the trade:  2 is the max for
 #   a small trade."*, then *"the resting state is `small-trade` until the mech(s) prove
 #   `large-trade`"*. Distinct ws8..ws15 lines, counted from the trade's first row to the row being
@@ -299,6 +306,11 @@ RULED = {
     'UNTAG50': (1, 'his 1120 "-" on the counter side of 50, BANKED 1121 with 8793'),
     'TA_LIFT': ('v4', 'his 1120 "hold 1, tolerance 0.67" for towards/away only, built on 8791 as an off-ruled '
                       'page; v4\'s banked pair on the bank until he banks it'),
+    'VWAP_SRC': ('close', 'his `fdm3-vwap-src` - the 1-minute candle price the ws5 VWAP and its standard deviation '
+                          'are summed on, his 1125 *"on src:close"*, BANKED 1125 with 8796 the machine'),
+    'VWAP_BAND_MULT': (1.7, 'his `fdm3-vwap-band-mult` - the upper and lower lines sit this many volume-weighted '
+                            'standard deviations from the VWAP, his 1125 *"change the band multiplier to 1.7"* '
+                            '(2 at 1124, 1.82 earlier on 1125), BANKED 1125 with 8796 the machine'),
     'ORACLE_R_CFG': ('6,6,9', 'the ws{TF}r config the page reads - his 1121 "K len:6, RSI len:6, stoch range: 9", '
                               'from its own cache, BANKED 1122 with 8794. db (the stored wsf r row) is off-ruled'),
     'INFENCE_READ': ('closed_prev_30s', 'the line value the band reads - his 1122 30 s seam, firing at x:25 and '

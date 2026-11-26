@@ -298,6 +298,21 @@ They live in `v4_sweep_pivots.py`, beside the code, NOT in `v4_knobs.py` - that 
 | `POOL_TF` | 1 | the four reads run on ws1 | fdm3 `ORAC_PIVOT_TF` |
 | `POOL_DWELL_S` | 0 | *"ok for the dwell"* - his lag test, the table above | fdm3 `ORAC_PIVOT_DWELL_S` |
 | `SET_SHIFT_MIN` | 15 | *"rebuild 8792 with a pivot +15 minute button , and drop pivot +30 button"* | fdm3 `ORACLE_SHIFT` |
+| `WALK_STEP` | 3 TF-bars | his 1124 *"the walkback will jump back in 3 TF-bars at a time"* - the 1125 repair's walkback-to-lookforward, env `W_SP_WALK_STEP` | new 1125 |
+| `WALK_CONF` | 4 TF-bars | his 1124 *"with a final 4 TF-bar confirmation"*, env `W_SP_WALK_CONF` | new 1125 |
+
+HIS 1125 *"if you can think of any sweep-pivot knobs, add them to the spec"*. The table above is every knob the
+four-read pivots READ FROM A SETTING. These are the other values the repaired rule runs on - fixed in code today, and
+each could be a knob:
+
+| the value | today | where it lives | what it decides |
+|---|---|---|---|
+| `SP_XWOB` | 18 bars = 90 s | v4_knobs (banked 1024, not touched here) | how long ib must hold before a four-read cross to ib counts |
+| the fences | 15 / 85 | v4_knobs `OOB_LO` / `OOB_HI` | oob for the four reads and for the closed ws{TF}Mage entry that finds a pivot |
+| the four reads | ws{TF}Mage and ws{TF}b, each emerging and closed-prev | `pivots(reads=...)` | which lines' crosses to ib make the candidates |
+| the find line | the CLOSED ws{TF}Mage | jig.sweep_pivots | the oob entry that forms a pivot, his 1125 answer *"ws{TF}Mage enters opposite oob"* |
+| the 3-pivot window | the previous opposite pivot to the entry | jig.sweep_pivots | how far back the scan looks for a more extreme price - MY reading of *"the last 3 pivots"* |
+| the extremum price | 5 s highs and lows | jig.sweep_pivots | the OHLC wick the walk and the scan compare |
 
 ### 10c. The sets a page imports
 
@@ -378,6 +393,8 @@ streams are identical (2026-09-30..10-01, 76 timestamps).
 | orac-exhaust, fdm3's `oracle_rows.py` | the producer the page it reads reports in `/meta` `pivots` |
 
 ### 10g. The 1125 repair - the default, and the rules are the jig's
+
+**BANKED AGAIN 2026-11-25, with its knobs** - his *"bank the vwap and sweep pivots updates also"*: `WALK_STEP` 3 and `WALK_CONF` 4 are ruled knobs in section 10b (an off-ruled import refuses unless `W_SP_EXPERIMENT=1`).
 
 **BANKED 2026-11-25, THE MACHINE** - his *"bank this sweep-pivots update and make it the machine"*, after his read of the
 2026-09-05 to 2026-09-07 ws5 table: *"I retract.  the times are correct"*.

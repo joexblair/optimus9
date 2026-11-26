@@ -7,7 +7,8 @@ pxs)"* / *"I'm using VWAP to validate the oracle's decisions, so 1m makes the mo
 
 HIS 1125, AND WHAT CHANGED:
     the pivots    THE BANKED SWEEP-PIVOTS (his 1125 *"bank this sweep-pivots update and make it the machine"*): the
-                  repaired four-read ws5 pivots, v4_sweep_pivots.pivots(5), whose rules are the jig's. This file owns
+                  repaired four-read ws{TF} pivots, v4_sweep_pivots.pivots(TF), one list per column, whose rules are
+                  the jig's. This file owns
                   NO pivot logic - his *"there shouldn't be a standalone for sweep pivots"*. The anchor is the 1-minute
                   candle holding the pivot's extremum, as it stood at the row's read bar
     printing      *"it is silent: no values are printed by low vwap A until high vwap A is formed"* / *"when each
@@ -16,17 +17,12 @@ HIS 1125, AND WHAT CHANGED:
     the bands     VWAP +/- MULT x the volume-weighted standard deviation of close since the anchor, *"change the band
                   multiplier to 1.7, on src:close"* - his chart's lines had been on src low (*"now I see the issue.  the
                   indicators I had were set to src:low"*); 1.82 before
-    the column    ws5 only, his *"drop the ws10Mage column"*
-    the diff      *"this column will show if the last row and the current row have reversed, by how much"*, his answer
-                  *"The change flips from rising to falling, or back."*, and *"to test the idea of smoothing, build a 2nd
-                  row (of the 3 column fixed width table) built on a DEMA len 2 smoothing line"*: per value, this row minus the last row - row 1 on the printed values, row 2 on
-                  their DEMA (the jig's IndicatorComputer.dema, length DEMA_LEN). A reversal is a change whose
-                  direction is opposite to the last non-zero change (MINE: a flat change carries the direction; the
-                  direction is read off the printed 0.01 value)
+    the columns   ws5 then ws4: his 1125 *"drop the ws10Mage column"*, then his 1126 *"drop the ws5 vw diff column"* /
+                  *"clone ws5 vw pct to a ws4 vw pct column, that will occupy the space where ws5 vw diff was"* - the
+                  ws4 column is the ws5 column's rule on the ws4 sweep pivots
     the cells     BANKED: the SHORT cell lo u, lo v, lo l and the LONG cell hi u, hi v, hi l - his *"I think I've
                   errored when I requested the swap of `lo l` and `hi l`"* and his clone on 8796, *"8796 is the correct
-                  mech"*. His swap (*"swap the `lo l` table rows with `hi l`"*) is `swap=True`, kept for 8795 only. The
-                  diff column follows the cell (*"Follow the swap"*)
+                  mech"*. His swap (*"swap the `lo l` table rows with `hi l`"*) is `swap=True`, kept for 8795 only
     the distance  *"(price − line) / line"* x 100, the lines through the row's own 1-minute candle (the last one
                   closed at the x:55 read bar). PRICE IS THAT CANDLE'S WICK: *"the wicks must be included in the pct
                   calculations"* / *"always high for LONG, always low for SHORT"* - every line of the long cell from the
@@ -47,13 +43,15 @@ import time
 import numpy as np
 
 V4 = '/home/joe/thecodes/docs/octo-freedom/1022_v4'
-for _p in ('/home/joe/thecodes', V4):
+for _p in ('/home/joe/thecodes', V4, os.path.dirname(os.path.abspath(__file__))):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 ROOT = '/home/joe/thecodes/optimus9/orchestration/.rpl_cache/fdm3_htf'
-TFS = (5,)                       # HIS 1125 *"drop the ws10Mage column"*
-MULT = 1.7                       # HIS 1125 *"change the band multiplier to 1.7, on src:close"* (was 1.82, his *"use 1.82 as the band multiplier"*)
-DEMA_LEN = 2                     # HIS 1125 *"a DEMA len 2 smoothing line"*
+TFS = (5, 4)                     # HIS 1125 *"drop the ws10Mage column"*, HIS 1126 *"clone ws5 vw pct to a ws4 vw pct column"*
+import fdm3_knobs as FK          # noqa: E402 - HIS 1125 the two VWAP knobs are fdm3's, ruled there
+MULT = float(FK.VWAP_BAND_MULT)  # his `fdm3-vwap-band-mult`, 1.7 - *"change the band multiplier to 1.7, on src:close"*
+SRC = str(FK.VWAP_SRC)           # his `fdm3-vwap-src`, close
+SRCS = ('close', 'high', 'low', 'hl2', 'hlc3')    # the sources built on the 1-minute candles
 CANDLE_MS = 60000                # HIS 1125 1-minute candles
 BLANK = -32768                   # int16: no value (no VWAP printing yet, or no last row)
 
@@ -148,12 +146,9 @@ def printing(piv, rd):
 
 
 def rows(prt, ts, close, hi, lo, vol, piv, swap=False):
-    """The ws5 VWAP column and its diff. -> dict:
-         pct    int16 [rows, 6]  the SHORT cell lo u, lo v, hi l from the candle's low, then the LONG cell hi u, hi v,
-                                 lo l from its high - % x 100
-         raw    int16 [rows, 6]  this row's printed value minus the last row's
-         dema   int16 [rows, 6]  the same on the DEMA_LEN DEMA of each value
-         flags  uint16 [rows]    bit q (raw) and bit 6 + q (dema): a reversal
+    """One ws{TF} VWAP column, on that TF's sweep pivots `piv`. -> dict:
+         pct    int16 [rows, 6]  the SHORT cell lo u, lo v, lo l from the candle's low, then the LONG cell hi u, hi v,
+                                 hi l from its high - % x 100
          lo, hi                  each row's printing pivot index per side (-1 none)
 
     `prt` the rows' print bars; each row reads the bar before it (x:55) and the 1m candles closed there.
@@ -162,7 +157,9 @@ def rows(prt, ts, close, hi, lo, vol, piv, swap=False):
     from the high. True is the swap he retracted, *"swap the `lo l` table rows with `hi l`"* (8795)."""
     J = _jig()
     cst, cen = J.tf_bars(ts, CANDLE_MS // 60000)
-    C = close[cen]
+    assert SRC in SRCS, 'fdm3-vwap-src %r is not built (%s)' % (SRC, ', '.join(SRCS))
+    _H, _L, _C = np.maximum.reduceat(np.asarray(hi, float), cst), np.minimum.reduceat(np.asarray(lo, float), cst), close[cen]
+    C = {'close': _C, 'high': _H, 'low': _L, 'hl2': (_H + _L) / 2.0, 'hlc3': (_H + _L + _C) / 3.0}[SRC]   # his src
     V = np.add.reduceat(vol, cst)
     cv = np.concatenate([[0.0], np.cumsum(C * V)])
     cw = np.concatenate([[0.0], np.cumsum(V)])
@@ -197,7 +194,6 @@ def rows(prt, ts, close, hi, lo, vol, piv, swap=False):
             for nm, line in zip('uvl', (vw + MULT * sdv, vw, vw - MULT * sdv)):   # upper, vwap, lower
                 LN[(sd, nm)] = np.where(ok, line, np.nan)
     pct = np.full((len(rd), 6), BLANK, np.int16)
-    flt = np.full((len(rd), 6), np.nan)
     CELLS = ((CLc, ((-1, 'u'), (-1, 'v'), (1 if swap else -1, 'l'))),    # SHORT: lo u, lo v, hi l (lo l) from the low
              (CHc, ((1, 'u'), (1, 'v'), (-1 if swap else 1, 'l'))))     # LONG: hi u, hi v, lo l (hi l) from the high
     for c, (px, cell) in enumerate(CELLS):
@@ -207,33 +203,8 @@ def rows(prt, ts, close, hi, lo, vol, piv, swap=False):
                 d = (px - line) / line * 100.0
             good = np.isfinite(d)
             assert (np.abs(d[good]) * 100 < 32767).all(), 'a distance x 100 does not fit an int16'
-            flt[good, 3 * c + q] = d[good]
             pct[good, 3 * c + q] = np.round(d[good] * 100.0).astype(np.int16)
-    from optimus9.compute.indicator_computer import IndicatorComputer as IC
-    raw = np.full((len(rd), 6), BLANK, np.int16)
-    dem = np.full((len(rd), 6), BLANK, np.int16)
-    flags = np.zeros(len(rd), np.uint16)
-    for q in range(6):
-        x = pct[:, q].astype(np.int64)
-        okx = x != BLANK
-        dr = np.full(len(rd), np.nan)
-        both = okx[1:] & okx[:-1]
-        dr[1:][both] = (x[1:] - x[:-1])[both]
-        sm = np.asarray(IC.dema(flt[:, q], DEMA_LEN), float)
-        dd = np.full(len(rd), np.nan)
-        dd[1:] = np.round((sm[1:] - sm[:-1]) * 100.0)
-        dd[~okx] = np.nan
-        for r, (arr, out) in enumerate(((dr, raw), (dd, dem))):
-            g = np.isfinite(arr)
-            out[g, q] = arr[g].astype(np.int16)
-            sg = np.where(g, np.sign(np.nan_to_num(arr)), 0).astype(np.int64)
-            prev, rev = 0, np.zeros(len(rd), bool)
-            for t in np.flatnonzero(sg):
-                if prev and sg[t] != prev:
-                    rev[t] = True
-                prev = sg[t]
-            flags |= (rev.astype(np.uint16) << np.uint16(6 * r + q))
-    return {'pct': pct, 'raw': raw, 'dema': dem, 'flags': flags, 'lo': sched[-1], 'hi': sched[1]}
+    return {'pct': pct, 'lo': sched[-1], 'hi': sched[1]}
 
 
 if __name__ == '__main__':

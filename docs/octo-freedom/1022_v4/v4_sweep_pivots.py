@@ -105,18 +105,24 @@ WIDE = K.SP_TFS == 'wide'  # the TF set. 'wide' = his six PLUS ws1Mage and ws2Ma
 POOL_TF = int(os.environ.get('W_SP_POOL_TF', 1))                 # the TF the four reads run on, ws1
 POOL_DWELL_S = int(os.environ.get('W_SP_POOL_DWELL_S', 0))       # seconds the longest read must hold oob
 SET_SHIFT_MIN = int(os.environ.get('W_SP_SET_SHIFT_MIN', 15))    # minutes, the +15 set's offset
+#   HIS 1125 *"if you can think of any sweep-pivot knobs, add them to the spec"*: the repair's walk-back, defaults the jig's
+WALK_STEP = int(os.environ.get('W_SP_WALK_STEP', JIG.SP_WALK_STEP))   # TF-bars per walk-back jump
+WALK_CONF = int(os.environ.get('W_SP_WALK_CONF', JIG.SP_WALK_CONF))   # TF-bars, the final confirmation
 POOL_EXPERIMENT = os.environ.get('W_SP_EXPERIMENT', '0') == '1'
 POOL_RULED = {
     'POOL_TF': (1, 'his 1118: the four reads run on ws1'),
     'POOL_DWELL_S': (0, 'his 1118 *"ok for the dwell"*, after his own lag test killed 180'),
     'SET_SHIFT_MIN': (15, 'his 1119 *"rebuild 8792 with a pivot +15 minute button , and drop pivot +30 button"*'),
+    'WALK_STEP': (3, 'his 1124 *"the walkback will jump back in 3 TF-bars at a time"*, BANKED 1125 with the repair'),
+    'WALK_CONF': (4, 'his 1124 *"with a final 4 TF-bar confirmation"*, BANKED 1125 with the repair'),
 }
 
 
 def pool_check():
     """THE RULED CHECK for the four-read pivots' knobs. Refuses an off-ruled import unless W_SP_EXPERIMENT=1.
     -> [(knob, live, ruled, ok)]."""
-    lv = dict(POOL_TF=POOL_TF, POOL_DWELL_S=POOL_DWELL_S, SET_SHIFT_MIN=SET_SHIFT_MIN)
+    lv = dict(POOL_TF=POOL_TF, POOL_DWELL_S=POOL_DWELL_S, SET_SHIFT_MIN=SET_SHIFT_MIN, WALK_STEP=WALK_STEP,
+              WALK_CONF=WALK_CONF)
     rows = [(k, lv[k], POOL_RULED[k][0], lv[k] == POOL_RULED[k][0]) for k in POOL_RULED]
     off = [r for r in rows if not r[3]]
     if off and not POOL_EXPERIMENT:
@@ -127,7 +133,8 @@ def pool_check():
 
 POOL_KNOBS = pool_check()
 assert POOL_RULED['POOL_DWELL_S'][0] == JIG.SP_DWELL_S, 'the ruled dwell and the jig\'s have drifted apart'
-WALK_STEP, WALK_CONF = JIG.SP_WALK_STEP, JIG.SP_WALK_CONF     # HIS 1124, the jig's - TF-bars per jump, the confirmation
+assert (POOL_RULED['WALK_STEP'][0], POOL_RULED['WALK_CONF'][0]) == (JIG.SP_WALK_STEP, JIG.SP_WALK_CONF), \
+    'the ruled walk-back and the jig\'s have drifted apart'
 
 
 def _tfs(wide=None):
