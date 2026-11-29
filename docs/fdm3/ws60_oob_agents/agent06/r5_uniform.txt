@@ -1,0 +1,15 @@
+X.FAST = ('ws3r', 'ws5r', 'ws10r')
+
+| check | 1min | 3min |
+|---|---|---|
+| turn part on ws3r ws5r ws10r (ex_rows) = i52.gen (T52), pairs in the window | 231 vs 231, same | 170 vs 170, same |
+| T52 pairs inside C47 | 231 of 231 | 170 of 170 |
+| T52 pairs inside T5 | 231 of 231 | 170 of 170 |
+
+| slot id X | X's lines other than ws60r | U(X) 1min C/P | U(X) 3min C/P | events | lead17 1m / 3m | wrong gaps 1m + 3m | U(X) has the same rows as |
+|---|---|---|---|---|---|---|---|
+| C54 | ws3r ws5r ws10r ws15r ws30r | 464/464 | 345/345 | 17 / 17 | 555.4 / 549.7 | 0 | C80 |
+| C65 | ws3r ws10r ws15r ws30r | 382/382 | 286/286 | 17 / 17 | 551.4 / 549.0 | 0 | C79 |
+| C47 | ws3r ws5r ws10r | 380/384 | 266/268 | 17 / 17 | 534.4 / 530.1 | 2 | C47 |
+| C56 | ws3r | 279/283 | 221/225 | 17 / 17 | 527.6 / 521.6 | 2 | C81 |
+| C12 | ws3r ws15r ws30r | 327/328 | 251/253 | 17 / 17 | 533.0 / 519.2 | 2 | C82 |

@@ -1,0 +1,8 @@
+CTL-A 1min C/P 8794/9728=0.904 ev 15/17 lead1 540.0 | stab 15 med 540.0 m17 517.3 share 1.0 | gaps 16 clean 15 1st 15 | order 8794/9728 agree 9728 | armed 6354/6688 | days clean 5/7
+CTL-A 3min C/P 2932/3243=0.904 ev 15/17 lead1 540.0 | stab 15 med 540.0 m17 517.4 share 1.0 | gaps 16 clean 15 1st 15 | order 2932/3243 agree 3243 | armed 2116/2227 | days clean 5/7
+CTL-B 1min C/P 6354/6688=0.950 ev 15/17 lead1 540.0 | stab 15 med 540.0 m17 517.3 share 1.0 | gaps 16 clean 15 1st 15 | order 6354/6688 agree 6688 | armed 6354/6688 | days clean 6/7
+CTL-B 3min C/P 2116/2227=0.950 ev 15/17 lead1 540.0 | stab 15 med 540.0 m17 517.4 share 1.0 | gaps 16 clean 15 1st 15 | order 2116/2227 agree 2227 | armed 2116/2227 | days clean 6/7
+CTL-C 1min C/P  95/102=0.931 ev 15/17 lead1 536.0 | stab 15 med 536.0 m17 493.4 share 0.959 | gaps 16 clean 15 1st 15 | order 95/102 agree 102 | armed 72/75 | days clean 5/7
+CTL-C 3min C/P  91/ 98=0.929 ev 15/17 lead1 519.0 | stab 15 med 519.0 m17 480.2 share 0.955 | gaps 16 clean 15 1st 15 | order 91/98 agree 98 | armed 67/70 | days clean 5/7
+CTL-D 1min C/P  72/ 75=0.960 ev 15/17 lead1 536.0 | stab 15 med 536.0 m17 493.4 share 0.959 | gaps 16 clean 15 1st 15 | order 72/75 agree 75 | armed 72/75 | days clean 6/7
+CTL-D 3min C/P  67/ 70=0.957 ev 15/17 lead1 519.0 | stab 15 med 519.0 m17 480.2 share 0.955 | gaps 16 clean 15 1st 15 | order 67/70 agree 70 | armed 67/70 | days clean 6/7

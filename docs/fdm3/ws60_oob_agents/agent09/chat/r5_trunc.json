@@ -1,0 +1,62 @@
+{
+ "T3|1min": {
+  "cuts": 36,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 15,
+  "first": null,
+  "ex": []
+ },
+ "T3q|1min": {
+  "cuts": 38,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 15,
+  "first": null,
+  "ex": []
+ },
+ "T5|1min": {
+  "cuts": 38,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 15,
+  "first": null,
+  "ex": []
+ },
+ "T3|3min": {
+  "cuts": 35,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 13,
+  "first": null,
+  "ex": []
+ },
+ "T3q|3min": {
+  "cuts": 35,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 13,
+  "first": null,
+  "ex": []
+ },
+ "T5|3min": {
+  "cuts": 37,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 15,
+  "first": null,
+  "ex": []
+ }
+}

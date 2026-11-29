@@ -1,0 +1,12 @@
+| copy | table | mine | theirs | only mine | only theirs |
+|---|---|---|---|---|---|
+| agent02 NEW1a (its armed-only sensitivity row, not C66) | 1min | 296 | 295 | 2026-09-28 18:48:00 over77 | none |
+| agent02 NEW1a (its armed-only sensitivity row, not C66) | 3min | 212 | 211 | 2026-09-28 18:48:00 over77 | none |
+| C67 agent03 chat3/auth_C65.json | 1min | 296 | 296 | none | none |
+| C67 agent03 chat3/auth_C65.json | 3min | 212 | 212 | none | none |
+| C68 agent04 chat2/preds/C61c.json | 1min | 296 | 296 | none | none |
+| C68 agent04 chat2/preds/C61c.json | 3min | 212 | 212 | none | none |
+| C76 agent10 xc/U61c.json | 1min | 296 | 296 | none | none |
+| C76 agent10 xc/U61c.json | 3min | 212 | 212 | none | none |
+| C74 agent09 chat/r3_full/C65_<table>_full.json | 1min | 296 | 296 | none | none |
+| C74 agent09 chat/r3_full/C65_<table>_full.json | 3min | 212 | 212 | none | none |

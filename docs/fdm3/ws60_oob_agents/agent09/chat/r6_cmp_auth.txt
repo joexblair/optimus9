@@ -1,0 +1,20 @@
+| id | other build | 1min pairs mine / other / differ | 3min pairs mine / other / differ |
+|---|---|---|---|
+| C80 = C1 OR C16 OR C41c OR T5 | agent10 xc/U2.json | 486 / 486 / 0 | 359 / 359 / 0 |
+| C80 = C1 OR C16 OR C41c OR T5 | agent02 C1+C16+C41c+T5 | 486 / 486 / 0 | 359 / 359 / 0 |
+| C80 = C1 OR C16 OR C41c OR T5 | agent01 C1(mine)+C16+C41c+MYTL5 | 486 / 486 / 0 | 359 / 359 / 0 |
+| C79 = C65 OR T4 | agent05 r4_new C79 | 400 / 400 / 0 | 299 / 299 / 0 |
+| C79 = C65 OR T4 | agent10 xc/C79.json | 400 / 400 / 0 | 299 / 299 / 0 |
+| C78 = C1 OR C16 OR C41c OR T52 | agent05 r4_new C78 | 450 / 450 / 0 | 340 / 340 / 0 |
+| C78 = C1 OR C16 OR C41c OR T52 | agent10 xc/C78.json | 450 / 450 / 0 | 340 / 340 / 0 |
+| C47 | agent02 C47 | 395 / 395 / 0 | 275 / 275 / 0 |
+| C47 | agent03 auth_C47 | 395 / 395 / 0 | 275 / 275 / 0 |
+| C81 = C48c OR T3 | agent10 xc/C56T.json | 289 / 289 / 0 | 231 / 231 / 0 |
+| C81 = C48c OR T3 | agent05 r4_new NEW1 | 289 / 289 / 0 | 231 / 231 / 0 |
+| C81 = C48c OR T3 | agent02 C56+T3 | 289 / 289 / 0 | 231 / 231 / 0 |
+| C81 = C48c OR T3 | agent03 auth_C56+auth_T3 | 289 / 289 / 0 | 231 / 231 / 0 |
+| C82 = C12 OR T3q | agent02 C12+T3_15_30 | 340 / 340 / 0 | 261 / 261 / 0 |
+| C82 = C12 OR T3q | agent03 auth_C12+auth_T3q | 340 / 340 / 0 | 261 / 261 / 0 |
+| C82 = C12 OR T3q | agent01 C12+MYTL3 | 340 / 340 / 0 | 261 / 261 / 0 |
+| C89 = C12 OR T3 | agent10 xc/C12T3.json | 277 / 277 / 0 | 221 / 221 / 0 |
+| C89 = C12 OR T3 | agent05 r4_new NEW2 | 277 / 277 / 0 | 221 / 221 / 0 |

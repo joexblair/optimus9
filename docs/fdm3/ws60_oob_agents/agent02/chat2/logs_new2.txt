@@ -1,0 +1,8 @@
+1min dropped (unarmed, in window): [('2026-09-28 18:48:00', 'over77')]
+3min dropped (unarmed, in window): [('2026-09-28 18:48:00', 'over77')]
+| table | C/P | base at level | events | median lead | stable lead (median) | lead17 | gaps w/ wrong | held | 09-28 | 09-29 | 09-30 | 10-01 | 10-02 | 10-03 | 10-04 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1min | 281/281 | 0.6343 | 17/17 | 477.0 | 477.0 | 522.5 | 0 | 7/7 | 28/28 | 36/36 | 34/34 | 49/49 | 47/47 | 52/52 | 35/35 |
+   lead by event [np.int64(30), np.int64(773), np.int64(447), np.int64(605), np.int64(1080), np.int64(536), np.int64(465), np.int64(299), np.int64(660), np.int64(933), np.int64(643), np.int64(360), np.int64(270), np.int64(637), np.int64(399), np.int64(477), np.int64(269)]
+| 3min | 202/202 | 0.6434 | 17/17 | 465.0 | 465.0 | 516.4 | 0 | 7/7 | 22/22 | 24/24 | 25/25 | 36/36 | 37/37 | 37/37 | 21/21 |
+   lead by event [np.int64(30), np.int64(774), np.int64(447), np.int64(606), np.int64(1080), np.int64(534), np.int64(465), np.int64(261), np.int64(660), np.int64(933), np.int64(645), np.int64(360), np.int64(270), np.int64(624), np.int64(399), np.int64(453), np.int64(237)]

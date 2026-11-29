@@ -1,0 +1,58 @@
+| rule (lowest id) | other build | table | scored rows mine | scored rows other | C/P other | identical |
+|---|---|---|---|---|---|---|
+| C78 | agent05 r4_new C78 | 1min | 431 | 431 | 431/431 | yes |
+| C78 | agent05 r4_new C78 | 3min | 327 | 327 | 327/327 | yes |
+| C78 | agent10 xc/C78 | 1min | 431 | 431 | 431/431 | yes |
+| C78 | agent10 xc/C78 | 3min | 327 | 327 | 327/327 | yes |
+| C78 | agent03 C1+C16+C41c+A10i52 | 1min | 431 | 431 | 431/431 | yes |
+| C78 | agent03 C1+C16+C41c+A10i52 | 3min | 327 | 327 | 327/327 | yes |
+| C78 | agent06 C1+C16+C41c+T52 | 1min | 431 | 431 | 431/431 | yes |
+| C78 | agent06 C1+C16+C41c+T52 | 3min | 327 | 327 | 327/327 | yes |
+| C78 | agent08 C1+C16+C41c+A10i52 | 1min | 431 | 431 | 431/431 | yes |
+| C78 | agent08 C1+C16+C41c+A10i52 | 3min | 327 | 327 | 327/327 | yes |
+| C79 | agent05 r4_new C79 | 1min | 382 | 382 | 382/382 | yes |
+| C79 | agent05 r4_new C79 | 3min | 286 | 286 | 286/286 | yes |
+| C79 | agent10 xc/C79 | 1min | 382 | 382 | 382/382 | yes |
+| C79 | agent10 xc/C79 | 3min | 286 | 286 | 286/286 | yes |
+| C79 | agent03 C65+T4 | 1min | 382 | 382 | 382/382 | yes |
+| C79 | agent03 C65+T4 | 3min | 286 | 286 | 286/286 | yes |
+| C79 | agent06 C52+C41c+T4 | 1min | 382 | 382 | 382/382 | yes |
+| C79 | agent06 C52+C41c+T4 | 3min | 286 | 286 | 286/286 | yes |
+| C79 | agent08 A01NEW2+C41c+T4 | 1min | 382 | 382 | 382/382 | yes |
+| C79 | agent08 A01NEW2+C41c+T4 | 3min | 286 | 286 | 286/286 | yes |
+| C80 | agent02 C83 = C1+C16+C41c+T5 | 1min | 464 | 464 | 464/464 | yes |
+| C80 | agent02 C83 = C1+C16+C41c+T5 | 3min | 345 | 345 | 345/345 | yes |
+| C80 | agent03 C1+C16+C41c+TL5 | 1min | 464 | 464 | 464/464 | yes |
+| C80 | agent03 C1+C16+C41c+TL5 | 3min | 345 | 345 | 345/345 | yes |
+| C80 | agent06 C90 = C1+C16+C41c+T5 | 1min | 464 | 464 | 464/464 | yes |
+| C80 | agent06 C90 = C1+C16+C41c+T5 | 3min | 345 | 345 | 345/345 | yes |
+| C80 | agent08 C93 = C1+C16+C41c+TL5 | 1min | 464 | 464 | 464/464 | yes |
+| C80 | agent08 C93 = C1+C16+C41c+TL5 | 3min | 345 | 345 | 345/345 | yes |
+| C80 | agent10 xc/U2 | 1min | 464 | 464 | 464/464 | yes |
+| C80 | agent10 xc/U2 | 3min | 345 | 345 | 345/345 | yes |
+| C81 | agent02 C84 = C56+T3 | 1min | 283 | 283 | 279/283 | yes |
+| C81 | agent02 C84 = C56+T3 | 3min | 225 | 225 | 221/225 | yes |
+| C81 | agent03 C86 = C56+T3 | 1min | 283 | 283 | 279/283 | yes |
+| C81 | agent03 C86 = C56+T3 | 3min | 225 | 225 | 221/225 | yes |
+| C81 | agent05 C88 = r4_new NEW1 | 1min | 283 | 283 | 279/283 | yes |
+| C81 | agent05 C88 = r4_new NEW1 | 3min | 225 | 225 | 221/225 | yes |
+| C81 | agent06 C91 = C56+T1 | 1min | 283 | 283 | 279/283 | yes |
+| C81 | agent06 C91 = C56+T1 | 3min | 225 | 225 | 221/225 | yes |
+| C81 | agent08 C94 = C48c4+TL_ws3r | 1min | 283 | 283 | 279/283 | yes |
+| C81 | agent08 C94 = C48c4+TL_ws3r | 3min | 225 | 225 | 221/225 | yes |
+| C81 | agent10 C96 = xc/C56T | 1min | 283 | 283 | 279/283 | yes |
+| C81 | agent10 C96 = xc/C56T | 3min | 225 | 225 | 221/225 | yes |
+| C82 | agent02 C85 = C12+T3_15_30 | 1min | 328 | 328 | 327/328 | yes |
+| C82 | agent02 C85 = C12+T3_15_30 | 3min | 253 | 253 | 251/253 | yes |
+| C82 | agent03 C87 = C12+T3q | 1min | 328 | 328 | 327/328 | yes |
+| C82 | agent03 C87 = C12+T3q | 3min | 253 | 253 | 251/253 | yes |
+| C82 | agent06 C92 = C12+T3a | 1min | 328 | 328 | 327/328 | yes |
+| C82 | agent06 C92 = C12+T3a | 3min | 253 | 253 | 251/253 | yes |
+| C82 | agent08 C95 = C12+TL_ws3r-ws15r-ws30r | 1min | 328 | 328 | 327/328 | yes |
+| C82 | agent08 C95 = C12+TL_ws3r-ws15r-ws30r | 3min | 253 | 253 | 251/253 | yes |
+| C82 | agent10 xc/C12T | 1min | 328 | 328 | 327/328 | yes |
+| C82 | agent10 xc/C12T | 3min | 253 | 253 | 251/253 | yes |
+| C89 | agent05 C89 = r4_new NEW2 | 1min | 271 | 271 | 270/271 | yes |
+| C89 | agent05 C89 = r4_new NEW2 | 3min | 215 | 215 | 213/215 | yes |
+| C89 | agent10 C97 = xc/C12T3 | 1min | 271 | 271 | 270/271 | yes |
+| C89 | agent10 C97 = xc/C12T3 | 3min | 215 | 215 | 213/215 | yes |

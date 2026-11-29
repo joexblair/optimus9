@@ -1,0 +1,6 @@
+| slot 1 under the shared rule, 20,000 draws | share |
+|---|---|
+| C80 first by lead17 | 0.646 |
+| C78 first by lead17 | 0.000 |
+| tie on both tables (lower id C78 first) | 0.354 |
+| full week: lead17 lower table C78 / C80 | 549.0 / 549.7 |

@@ -1,0 +1,17 @@
+| my build | their file | rows mine 1m / 3m | rows theirs 1m / 3m | rows different 1m / 3m |
+|---|---|---|---|---|
+| T1 | agent01/r4/preds/MYTL:ws3r.json | 110 / 85 | 110 / 85 | 0 / 0 |
+| T1 | agent02/chat4/preds/T3.json | 110 / 85 | 110 / 85 | 0 / 0 |
+| T1 | agent10/xc/T3.json | 110 / 85 | 110 / 85 | 0 / 0 |
+| T3a | agent01/r4/preds/MYTL:ws3r,ws15r,ws30r.json | 176 / 129 | 176 / 129 | 0 / 0 |
+| T3a | agent02/chat4/preds/T3_15_30.json | 176 / 129 | 176 / 129 | 0 / 0 |
+| T3a | agent10/xc/T3_15_30.json | 176 / 129 | 176 / 129 | 0 / 0 |
+| T5 | agent01/r4/preds/MYTL:ws3r,ws5r,ws10r,ws15r,ws30r.json | 292 / 209 | 292 / 209 | 0 / 0 |
+| T5 | agent02/chat4/preds/T5.json | 292 / 209 | 292 / 209 | 0 / 0 |
+| T5 | agent10/xc/T5.json | 292 / 209 | 292 / 209 | 0 / 0 |
+| T4 | agent10/xc/T4.json | 225 / 159 | 225 / 159 | 0 / 0 |
+| T52 | agent10/xc/T52.json | 231 / 170 | 231 / 170 | 0 / 0 |
+| C80 | agent10/xc/U2.json | 486 / 359 | 486 / 359 | 0 / 0 |
+| C81 | agent10/xc/C56T.json | 289 / 231 | 289 / 231 | 0 / 0 |
+| C89 | agent10/xc/C12T3.json | 277 / 221 | 277 / 221 | 0 / 0 |
+| C82 | agent10/xc/C12T.json | 340 / 261 | 340 / 261 | 0 / 0 |

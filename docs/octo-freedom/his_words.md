@@ -2778,3 +2778,61 @@ c4486f0902dd  swap the white with bold yellow
 a9be4b29d82a  change the band multiplier to 1.7
 5e3c6b8962e7  drop the ws5 vw diff column
 91b82cd11ed3  clone ws5 vw pct to a ws4 vw pct column, that will occupy the space where ws5 vw diff was
+a7e314ad66ef  yes thanks, bank and commit
+86e4c0416dd1  for ws1-6r, test for divergence using anchor-floater
+c2aefc4d63ff  add a row between up|dn and AW/TO for the output. the output will print DIV or PM (or blank)
+bd1039620b87  the anchor will be set on every g45Mage to ib, where g45Mage has dwelled oob for {knob:2, 'fdm3-div-g45-min-dwell`} minutes
+f3b42098cc95  the setting of the anchor triggers the mech to test for divergence and pricematch
+a44e4d400df8  the floater is set by the mech. the  r line must have passed 50 and come back to the testing side to qualify as a floater - this is the mech's default
+1a2dbcd6764b  for the long trade, print div on a bullish signal. for short, bearish
+cd64193aa66a  my fdm3-oracle is on 8793
+6467fce1c58d  the anchor should be set on the target-side. ie for a short, the anchor triggers on low-side. inverse for long
+cf2ddced6c5a  drop g45Mage as the anchor
+bb61064c1243  its replacement is dynamic: at ws1b crossing to ib on closed-prev, lookback for the same side ws1r extrema (capped at ws1b crossing to oob),  and make that the anchor
+ff3048bc47ba  strictly causal - the output will be printed on the ws1b to ib event
+d0fd5a725530  change the blue font to a bright neon green
+a0fc7cb610a2  add a second trigger: ws1 flipping to AW.  this trigger will create the anchor on the AW flip timestamp
+5411d19dab4f  add the b9 orange and red coloring for all of ws1-ws15 in 8793
+9682521b9dd0  b9 rule replaces it
+6ae194ee661d  we had a powercut.  restart 8796 and 8793
+2ff5218ccf38  in the empty space to the right of the calendars, add 3 buttons to the empty space in the bottom right, to both 8793 and 8796, that move the view back and forward in jumps.   2 hours up, 2 hours down, and midday of the current day
+1a3ae624c67c  per the oracle_skip_buttons.png in transfer
+ce46325d1fec  build 2 new lines, qws120r and qws240r. the q is for quad: we're going to quadruple the configs, and run them on a timeframe that is 1/4 of their current TF
+b95a62924062  qws120r will run on a 30minute (120/4) timeframe
+f84cc1b07c0c  qws240r will run on a 60min (240/4) timeframe
+e2ce04c55bf9  add these two columns betweeen 'ws240' and 'ws5 vw pct'
+8df115dc8c3f  Same as ws240
+9edaedb5552b  Lengths x4, mults kept
+28989e5f4ccf  5 min under the q TF
+df1ce7b9a3b1  As banked
+1395e9e8657d  reaserch: what macro event would create the selloff at 09-13 2200 UTC?  check all of the relevant financial calendars - let's get an understanding
+ee98c3f4a13e  add a disabled-until-built tag on o9-live.  we'll need to find a way to handle these events, even if it's just simply closing all trades and standing down.  make your notes in a new o9-live macro impacts spec, and ensure that o9-live can't start until we have a reliable read of any macro impacts
+6ea53d3f416f  fdm3-oracle update: drop legmage and ws23-30 add g30 and g15, to the left of ws1
+2ce91019befe  g15, g30, ws1
+c82474efea67  Same as ws1
+aa048196eaba  and add the emerging r values, following the htf-oracle's row format
+835c6972f5b9  The b9's read, as 8796
+bebbf2c1e795  something's up with the formatting:  check onoracle8793_formatting.png in transfer
+b010965f5557  dump the r values at 3 minute intervals into a db table, for ws20,30,45,60, between 09-03 and 10-04
+ec45b951d7f1  create a duplicate table that fires on 8 minute intervals
+24b2c6f7b521  6,6,9 (the fdm3 pages)
+8aeb953381d7  8796's grey r line
+e35990b0d1f3  Up to 10-04 00:00
+77c1bb5d33e2  htf-oracle prints different values.  I need the report to match htf-oracle. eg 10-01 0142 should read 73.6,73.9,66.9,40.2
+e36e510b1434  add a date column in mm-dd format
+e6c823fd30df  add ws15 and ws5
+45cb1ca04733  add ws10,90,120,240
+c7dd452ae107  spawn 10 agents
+0ad2a76e6969  use the lines that you've dropped in the db tables.  add ws3r
+e0f4941467e6  3 minute and 1 minute.  add a note that the general positioning of lines in the x axis, indivdually and with respect to the other lines, could have an impact on prediction
+20f43dd1ad8e  do you think 100 ideas is too small?  if so, increase their isolation time before collab time
+b49cd24124d7  Extend to 10-04 23:57
+181c51e24f31  yes, test the agreed 5 on 09-03 to 09-27
+868745ffa960  in principle and design, and based on what you know of our work, do you agree with brief?
+2162cc3d8044  yes thanks, apply the changes.  add and continue
+9c29ee75fd4c  it could be the seam jump.  check it out and let me know
+d5326a17af6f  did you include ws3r in the 1 minute table?  if not, it needs to be included
+77fb33fe25f7  there's a seam jump  trick that I've recently learnt: at a seam-jump, for any line and any seam, the 5-10 minutes after a seam show the true intent of the line. / -because the emerging value's collection "restarts" at a seam, the line values move faster while the line settles.  watching the direction of a post-jump line will hint at the actual intent of a line's direction / so yes - that should be shared
+5a41bd22a709  let's look at the ~15% that failed the prediction.  I see a high ws60r oob at 09-03 0918 that falls to ib at 1000 then returns to oob at 1500 - is that one of the failed predictions?
+387314541b0f  the 50-crossed rule belonged to the lines that move ws60r, not ws60r itself.  that's on me for being unclear
+4e89452fe03b  we're not going to work on the agents output now - I've learnt what I need for the next stage of fdm3's development.  bank everything you have and add my above note re ws60r.   prep the docs so that we can pick this up at a later stage

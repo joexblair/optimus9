@@ -1,0 +1,57 @@
+NOTICE - HIS 1129 CHANGE to the brief: D.events() now counts a ws60r-to-oob only when ws60r has crossed 50 since the last cross of the same kind (17 events per table, was 72 / 56), and the base rate is taken at ws60r's own level (D.base_at_level); and the seam jump, his words and D.seam_in_row / D.minutes_since_seam. Re-read the READ FIRST section of BRIEF.md (items 1 to 4) before your next idea.
+## X against X + T (T = the turn-rule fence part on X's own lines other than ws60r)
+
+| X | lines | T | X 1min C/P | X 3min C/P | X+T 1min C/P | X+T 3min C/P | events X / X+T (lower) | gaps w/ wrong X / X+T | lead17 X 1min / 3min | lead17 X+T 1min / 3min | X+T longer / shorter, 1min ; 3min |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| C1 | ws3r ws10r ws15r ws30r ws60r | T4 | 158/158 | 116/116 | 326/326 | 240/240 | 17 / 17 | 0 / 0 | 490.8 / 478.8 | 513.0 / 505.4 | 11 / 0 ; 11 / 0 |
+| C11 | ws3r ws5r ws10r ws15r ws30r ws60r | T5 | 399/400 | 276/276 | 519/520 | 376/376 | 17 / 17 | 1 / 1 | 533.5 / 526.1 | 539.8 / 533.5 | 6 / 0 ; 7 / 0 |
+| C12 | ws3r ws15r ws30r ws60r | T3_15_30 | 203/204 | 153/155 | 327/328 | 251/253 | 17 / 17 | 2 / 2 | 511.8 / 500.5 | 533.0 / 519.2 | 11 / 0 ; 10 / 0 |
+| C13 | ws3r ws30r ws60r | T3_30 | 196/197 | 150/152 | 294/295 | 229/231 | 17 / 17 | 2 / 2 | 510.6 / 498.2 | 529.5 / 516.7 | 10 / 0 ; 10 / 0 |
+| C14 | ws3r ws60r | T3 | 176/177 | 136/138 | 243/244 | 196/198 | 17 / 17 | 2 / 2 | 505.4 / 492.9 | 527.5 / 514.2 | 9 / 0 ; 10 / 0 |
+| C16 | ws3r ws5r ws10r ws15r ws30r ws60r | T5 | 149/149 | 131/131 | 371/371 | 281/281 | 15 / 15 | 0 / 0 | 500.8 / 493.9 | 507.1 / 501.4 | 6 / 0 ; 7 / 0 |
+| C46 | ws3r ws5r ws10r ws15r ws30r ws60r | T5 | 292/294 | 209/209 | 454/456 | 336/336 | 17 / 17 | 1 / 1 | 527.9 / 520.4 | 538.9 / 528.9 | 8 / 0 ; 8 / 0 |
+| C47 | ws3r ws5r ws10r ws60r | T52 | 380/384 | 266/268 | 380/384 | 266/268 | 17 / 17 | 2 / 2 | 534.4 / 530.1 | 534.4 / 530.1 | 0 / 0 ; 0 / 0 |
+| C49 | ws3r ws5r ws10r ws30r ws60r | T35_10_30 | 387/396 | 268/274 | 527/536 | 382/388 | 15 / 15 | 2 / 2 | 491.1 / 489.5 | 503.9 / 501.5 | 8 / 0 ; 8 / 0 |
+| C51 | ws3r ws5r ws10r ws15r ws30r ws60r | T5 | 338/338 | 240/240 | 458/458 | 340/340 | 17 / 17 | 0 / 0 | 513.1 / 499.4 | 519.4 / 506.8 | 6 / 0 ; 7 / 0 |
+| C52 | ws3r ws10r ws15r ws30r ws60r | T4 | 266/266 | 191/191 | 366/366 | 274/274 | 17 / 17 | 0 / 0 | 506.8 / 489.4 | 515.4 / 506.1 | 6 / 0 ; 8 / 0 |
+| C53 | ws3r ws5r ws10r ws15r ws30r ws60r | T5 | 314/314 | 230/230 | 434/434 | 330/330 | 17 / 17 | 0 / 0 | 532.4 / 523.9 | 538.7 / 531.4 | 6 / 0 ; 7 / 0 |
+| C54 | ws3r ws5r ws10r ws15r ws30r ws60r | T5 | 282/282 | 217/217 | 464/464 | 345/345 | 17 / 17 | 0 / 0 | 549.1 / 542.3 | 555.4 / 549.7 | 6 / 0 ; 7 / 0 |
+| C55 | ws3r ws10r ws15r ws30r ws60r | T4 | 183/183 | 133/133 | 347/347 | 256/256 | 17 / 17 | 0 / 0 | 526.8 / 526.1 | 549.0 / 548.3 | 11 / 0 ; 11 / 0 |
+| C56 | ws3r ws60r | T3 | 212/216 | 161/165 | 279/283 | 221/225 | 17 / 17 | 2 / 2 | 510.7 / 505.6 | 527.6 / 521.6 | 9 / 0 ; 10 / 0 |
+| C65 | ws3r ws10r ws15r ws30r ws60r | T4 | 282/282 | 203/203 | 382/382 | 286/286 | 17 / 17 | 0 / 0 | 542.8 / 536.6 | 551.4 / 549.0 | 6 / 0 ; 8 / 0 |
+
+## ranking, one id per line set: without T (the round-3 pool)
+
+| rank | id | lines | events (lower) | gaps w/ wrong 1min + 3min | lead17 1min / 3min |
+|---|---|---|---|---|---|
+| 1 | C54 | ws3r ws5r ws10r ws15r ws30r ws60r | 17 | 0 | 549.1 / 542.3 |
+| 2 | C65 | ws3r ws10r ws15r ws30r ws60r | 17 | 0 | 542.8 / 536.6 |
+| 3 | C47 | ws3r ws5r ws10r ws60r | 17 | 2 | 534.4 / 530.1 |
+| 4 | C56 | ws3r ws60r | 17 | 2 | 510.7 / 505.6 |
+| 5 | C12 | ws3r ws15r ws30r ws60r | 17 | 2 | 511.8 / 500.5 |
+| 6 | C13 | ws3r ws30r ws60r | 17 | 2 | 510.6 / 498.2 |
+| 7 | C49 | ws3r ws5r ws10r ws30r ws60r | 15 | 2 | 491.1 / 489.5 |
+
+## ranking, one id per line set: with T added to every id
+
+| rank | id | lines | events (lower) | gaps w/ wrong 1min + 3min | lead17 1min / 3min |
+|---|---|---|---|---|---|
+| 1 | C54+T5 | ws3r ws5r ws10r ws15r ws30r ws60r | 17 | 0 | 555.4 / 549.7 |
+| 2 | C65+T4 | ws3r ws10r ws15r ws30r ws60r | 17 | 0 | 551.4 / 549.0 |
+| 3 | C47+T52 | ws3r ws5r ws10r ws60r | 17 | 2 | 534.4 / 530.1 |
+| 4 | C56+T3 | ws3r ws60r | 17 | 2 | 527.6 / 521.6 |
+| 5 | C12+T3_15_30 | ws3r ws15r ws30r ws60r | 17 | 2 | 533.0 / 519.2 |
+| 6 | C13+T3_30 | ws3r ws30r ws60r | 17 | 2 | 529.5 / 516.7 |
+| 7 | C49+T35_10_30 | ws3r ws5r ws10r ws30r ws60r | 15 | 2 | 503.9 / 501.5 |
+
+## ranking, one id per line set: both
+
+| rank | id | lines | events (lower) | gaps w/ wrong 1min + 3min | lead17 1min / 3min |
+|---|---|---|---|---|---|
+| 1 | C54+T5 | ws3r ws5r ws10r ws15r ws30r ws60r | 17 | 0 | 555.4 / 549.7 |
+| 2 | C65+T4 | ws3r ws10r ws15r ws30r ws60r | 17 | 0 | 551.4 / 549.0 |
+| 3 | C47 | ws3r ws5r ws10r ws60r | 17 | 2 | 534.4 / 530.1 |
+| 4 | C56+T3 | ws3r ws60r | 17 | 2 | 527.6 / 521.6 |
+| 5 | C12+T3_15_30 | ws3r ws15r ws30r ws60r | 17 | 2 | 533.0 / 519.2 |
+| 6 | C13+T3_30 | ws3r ws30r ws60r | 17 | 2 | 529.5 / 516.7 |
+| 7 | C49+T35_10_30 | ws3r ws5r ws10r ws30r ws60r | 15 | 2 | 503.9 / 501.5 |

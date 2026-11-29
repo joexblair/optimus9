@@ -1,0 +1,15 @@
+| id | dump (read only) | 1min rows | 3min rows | only dump / only C65 | identical to C65 |
+|---|---|---|---|---|---|
+| C65 | agent04 chat3/preds/C65.json (agent01 r2/new2.py NEW1, rebuilt) | 282 | 203 | 0 / 0 ; 0 / 0 | yes |
+| C66 | agent02 chat2/preds C52.json + C41c.json | 282 | 203 | 0 / 0 ; 0 / 0 | yes |
+| C67 | agent03 chat2/auth_C52.json + auth_C41c.json | 282 | 203 | 0 / 0 ; 0 / 0 | yes |
+| C68 | agent04 chat2/preds/C61c.json | 282 | 203 | 0 / 0 ; 0 / 0 | yes |
+| C70 | agent06 r2/preds_a01.json C52 + preds_a04.json C41c | 282 | 203 | 0 / 0 ; 0 / 0 | yes |
+| C72 | agent07 r2/preds A01NEW2.json + C41c.json | 282 | 203 | 0 / 0 ; 0 / 0 | yes |
+| C73 | agent08 capt/A01NEW2.json + capt/C41c.json | 282 | 203 | 0 / 0 ; 0 / 0 | yes |
+| C74 | agent09 chat/r2_full C52 + C41c (cut = full) | 282 | 203 | 0 / 0 ; 0 / 0 | yes |
+| C76 | agent10 xc/U61c.json | 282 | 203 | 0 / 0 ; 0 / 0 | yes |
+
+| pair | dump | 1min rows | 3min rows | identical to my C56 |
+|---|---|---|---|---|
+| C56 / C59 | agent08 capt/C48c.json (its own C59 dump) | 216 | 165 | yes |

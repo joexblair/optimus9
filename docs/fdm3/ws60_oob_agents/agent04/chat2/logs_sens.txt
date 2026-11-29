@@ -1,0 +1,76 @@
+author value rebuilt = captured rows: C1 x=0 yes, C51 x=0 yes, C52 x=0 yes, C41c f=1 yes, C53 a=5 b=10 yes
+| contender (knob moved) | value | wrong gaps 1min / 3min | events 1min / 3min | clean (lower) | m17 (lower) | lead 2026-09-29 08:00:00 1min / 3min | holds |
+|---|---|---|---|---|---|---|---|
+| C51 (seam jump x) | x=-2 | 0 / 0 | 17 / 17 | 17 | 522.0 | 480 / 447 | yes |
+| C51 (seam jump x) | x=-1 | 0 / 0 | 17 / 17 | 17 | 506.3 | 180 / 180 | yes |
+| C51 (seam jump x) | x=+0 | 0 / 0 | 17 / 17 | 17 | 499.4 | 180 / 63 | yes |
+| C51 (seam jump x) | x=+1 | 0 / 0 | 17 / 17 | 17 | 499.4 | 63 / 63 | yes |
+| C51 (seam jump x) | x=+2 | 0 / 0 | 17 / 17 | 17 | 499.4 | 63 / 63 | yes |
+| C52 (seam jump x) | x=-2 | 0 / 0 | 17 / 17 | 17 | 511.9 | 480 / 447 | yes |
+| C52 (seam jump x) | x=-1 | 0 / 0 | 17 / 17 | 17 | 496.2 | 180 / 180 | yes |
+| C52 (seam jump x) | x=+0 | 0 / 0 | 17 / 17 | 17 | 489.4 | 180 / 63 | yes |
+| C52 (seam jump x) | x=+1 | 0 / 0 | 17 / 17 | 17 | 489.4 | 63 / 63 | yes |
+| C52 (seam jump x) | x=+2 | 0 / 0 | 17 / 17 | 17 | 489.4 | 63 / 63 | yes |
+| C1 (seam jump x) | x=-2 | 0 / 0 | 17 / 17 | 17 | 501.4 | 480 / 447 | yes |
+| C1 (seam jump x) | x=-1 | 0 / 0 | 17 / 17 | 17 | 485.6 | 180 / 180 | yes |
+| C1 (seam jump x) | x=+0 | 0 / 0 | 17 / 17 | 17 | 478.8 | 180 / 63 | yes |
+| C1 (seam jump x) | x=+1 | 0 / 0 | 17 / 17 | 17 | 478.8 | 63 / 63 | yes |
+| C1 (seam jump x) | x=+2 | 0 / 0 | 17 / 17 | 17 | 478.8 | 63 / 63 | yes |
+| C53 (post-seam a..b min) | a=4 b=9 | 0 / 0 | 16 / 17 | 16 | 523.9 | 467 / 450 | no |
+| C53 (post-seam a..b min) | a=4 b=10 | 0 / 0 | 17 / 17 | 17 | 523.9 | 467 / 450 | yes |
+| C53 (post-seam a..b min) | a=4 b=11 | 0 / 0 | 17 / 17 | 17 | 523.9 | 467 / 450 | yes |
+| C53 (post-seam a..b min) | a=5 b=9 | 0 / 0 | 16 / 17 | 16 | 502.4 | 28 / 450 | no |
+| C53 (post-seam a..b min) | a=5 b=10 | 0 / 0 | 17 / 17 | 17 | 523.9 | 467 / 450 | yes |
+| C53 (post-seam a..b min) | a=5 b=11 | 0 / 0 | 17 / 17 | 17 | 518.2 | 225 / 450 | yes |
+| C53 (post-seam a..b min) | a=6 b=9 | 0 / 0 | 16 / 17 | 16 | 523.9 | 467 / 450 | no |
+| C53 (post-seam a..b min) | a=6 b=10 | 0 / 0 | 16 / 17 | 16 | 523.9 | 467 / 450 | no |
+| C53 (post-seam a..b min) | a=6 b=11 | 0 / 0 | 16 / 17 | 16 | 523.9 | 467 / 450 | no |
+| C54 = C1 + C16 + C41c (C1 seam jump x) | x=-2 | 0 / 0 | 17 / 17 | 17 | 542.3 | 792 / 792 | yes |
+| C54 = C1 + C16 + C41c (C1 seam jump x) | x=-1 | 0 / 0 | 17 / 17 | 17 | 542.3 | 792 / 792 | yes |
+| C54 = C1 + C16 + C41c (C1 seam jump x) | x=+0 | 0 / 0 | 17 / 17 | 17 | 542.3 | 792 / 792 | yes |
+| C54 = C1 + C16 + C41c (C1 seam jump x) | x=+1 | 0 / 0 | 17 / 17 | 17 | 542.3 | 792 / 792 | yes |
+| C54 = C1 + C16 + C41c (C1 seam jump x) | x=+2 | 0 / 0 | 17 / 17 | 17 | 542.3 | 792 / 792 | yes |
+| C54 = C1 + C16 + C41c (C41c blocks f) | f=0.5 | 0 / 0 | 17 / 17 | 17 | 528.8 | 447 / 792 | yes |
+| C54 = C1 + C16 + C41c (C41c blocks f) | f=0.75 | 0 / 0 | 17 / 17 | 17 | 528.8 | 447 / 792 | yes |
+| C54 = C1 + C16 + C41c (C41c blocks f) | f=1 | 0 / 0 | 17 / 17 | 17 | 542.3 | 792 / 792 | yes |
+| C54 = C1 + C16 + C41c (C41c blocks f) | f=1.25 | 2 / 0 | 17 / 17 | 15 | 542.3 | 792 / 792 | no |
+| C54 = C1 + C16 + C41c (C41c blocks f) | f=1.5 | 2 / 1 | 17 / 17 | 15 | 540.5 | 792 / 792 | no |
+| C55 = C1 + C41c (C1 seam jump x) | x=-2 | 0 / 0 | 17 / 17 | 17 | 526.1 | 792 / 792 | yes |
+| C55 = C1 + C41c (C1 seam jump x) | x=-1 | 0 / 0 | 17 / 17 | 17 | 526.1 | 792 / 792 | yes |
+| C55 = C1 + C41c (C1 seam jump x) | x=+0 | 0 / 0 | 17 / 17 | 17 | 526.1 | 792 / 792 | yes |
+| C55 = C1 + C41c (C1 seam jump x) | x=+1 | 0 / 0 | 17 / 17 | 17 | 526.1 | 792 / 792 | yes |
+| C55 = C1 + C41c (C1 seam jump x) | x=+2 | 0 / 0 | 17 / 17 | 17 | 526.1 | 792 / 792 | yes |
+| C55 = C1 + C41c (C41c blocks f) | f=0.5 | 0 / 0 | 17 / 17 | 17 | 506.5 | 447 / 792 | yes |
+| C55 = C1 + C41c (C41c blocks f) | f=0.75 | 0 / 0 | 17 / 17 | 17 | 506.5 | 447 / 792 | yes |
+| C55 = C1 + C41c (C41c blocks f) | f=1 | 0 / 0 | 17 / 17 | 17 | 526.1 | 792 / 792 | yes |
+| C55 = C1 + C41c (C41c blocks f) | f=1.25 | 2 / 0 | 17 / 17 | 15 | 525.0 | 792 / 792 | no |
+| C55 = C1 + C41c (C41c blocks f) | f=1.5 | 2 / 1 | 17 / 17 | 15 | 524.3 | 792 / 792 | no |
+| C61c = C52 + C41c (C52 seam jump x) | x=-2 | 0 / 0 | 17 / 17 | 17 | 536.6 | 792 / 792 | yes |
+| C61c = C52 + C41c (C52 seam jump x) | x=-1 | 0 / 0 | 17 / 17 | 17 | 536.6 | 792 / 792 | yes |
+| C61c = C52 + C41c (C52 seam jump x) | x=+0 | 0 / 0 | 17 / 17 | 17 | 536.6 | 792 / 792 | yes |
+| C61c = C52 + C41c (C52 seam jump x) | x=+1 | 0 / 0 | 17 / 17 | 17 | 536.6 | 792 / 792 | yes |
+| C61c = C52 + C41c (C52 seam jump x) | x=+2 | 0 / 0 | 17 / 17 | 17 | 536.6 | 792 / 792 | yes |
+| C61c = C52 + C41c (C41c blocks f) | f=0.5 | 0 / 0 | 17 / 17 | 17 | 522.5 | 447 / 792 | yes |
+| C61c = C52 + C41c (C41c blocks f) | f=0.75 | 0 / 0 | 17 / 17 | 17 | 522.5 | 447 / 792 | yes |
+| C61c = C52 + C41c (C41c blocks f) | f=1 | 0 / 0 | 17 / 17 | 17 | 536.6 | 792 / 792 | yes |
+| C61c = C52 + C41c (C41c blocks f) | f=1.25 | 2 / 0 | 17 / 17 | 15 | 536.6 | 792 / 792 | no |
+| C61c = C52 + C41c (C41c blocks f) | f=1.5 | 2 / 1 | 17 / 17 | 15 | 534.9 | 792 / 792 | no |
+| C41c alone (blocks f) | f=0.5 | 0 / 0 | 15 / 14 | 14 | 275.1 | 447 / 792 | no |
+| C41c alone (blocks f) | f=0.75 | 0 / 0 | 15 / 14 | 14 | 279.6 | 447 / 792 | no |
+| C41c alone (blocks f) | f=1 | 0 / 0 | 16 / 15 | 15 | 311.5 | 792 / 792 | no |
+| C41c alone (blocks f) | f=1.25 | 2 / 0 | 16 / 15 | 14 | 322.6 | 792 / 792 | no |
+| C41c alone (blocks f) | f=1.5 | 2 / 1 | 16 / 15 | 14 | 322.6 | 792 / 792 | no |
+
+| contender (knob moved) | values that hold / tried |
+|---|---|
+| C51 (seam jump x) | 5 / 5 |
+| C52 (seam jump x) | 5 / 5 |
+| C1 (seam jump x) | 5 / 5 |
+| C53 (post-seam a..b min) | 4 / 9 |
+| C54 = C1 + C16 + C41c (C1 seam jump x) | 5 / 5 |
+| C54 = C1 + C16 + C41c (C41c blocks f) | 3 / 5 |
+| C55 = C1 + C41c (C1 seam jump x) | 5 / 5 |
+| C55 = C1 + C41c (C41c blocks f) | 3 / 5 |
+| C61c = C52 + C41c (C52 seam jump x) | 5 / 5 |
+| C61c = C52 + C41c (C41c blocks f) | 3 / 5 |
+| C41c alone (blocks f) | 0 / 5 |

@@ -1,0 +1,8 @@
+| A vs B | table | event # | event row | lead B | lead A | A earliest correct call (row, kind) | member(s) holding it |
+|---|---|---|---|---|---|---|---|
+| C80 vs C78 | 3min | 15 | 2026-10-04 16:03:00 | 468 | 480 | 2026-10-04 08:03:00 under23 | A01TL5 |
+| C79 vs C79f | 3min | 15 | 2026-10-04 16:03:00 | 468 | 480 | 2026-10-04 08:03:00 under23 | T4 |
+
+event 3min #15: call 2026-10-04 08:03:00 under23 in C78 turn part: False, in C54: False, ws60r 81.32, ws30r 88.79, ws15r 68.88, ws3r 37.32
+
+test X: (1) same events True, (2) same call True, (3) call outside C78 turn part and C54 True -> yes

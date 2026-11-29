@@ -1,0 +1,9 @@
+| opposite of the last event, every row | 1min | 8794/9728 | 15/17 | 15 | 0.657 | 1 |
+| ws60r < 23 -> over77, > 77 -> under23, every row | 1min | 3862/3869 | 15/17 | 15 | 0.657 | 1 |
+| opposite of the last event, every row | 3min | 2932/3243 | 15/17 | 15 | 0.657 | 1 |
+| ws60r < 23 -> over77, > 77 -> under23, every row | 3min | 1288/1291 | 15/17 | 15 | 0.657 | 1 |
+Fisher exact 17/17 vs 16/17 clean gaps: two-sided p = 1.000, one-sided p = 0.500
+Wilson 95% lower bound: 17/17 = 0.816, 16/17 = 0.730, 15/17 = 0.657
+Fisher exact two-sided, clean gaps 17/17 vs 16/17: p = 1.000
+Fisher exact two-sided, clean gaps 17/17 vs 15/17: p = 0.485
+Fisher exact two-sided, clean gaps 16/17 vs 15/17: p = 1.000

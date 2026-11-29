@@ -1,0 +1,7 @@
+"""idea 23: the idea 21 conditions with ws5r as the extremum line. Base = ws5r extremums on an established ws30r side."""
+import sys; sys.path.insert(0, '/home/joe/thecodes/docs/fdm3/ws60_oob_agents/agent07')
+import helper as H, cond21 as C
+H.both(23, 'The idea 21 conditions (established ws30r side + shallow last far-side ws30r extremum) hold with ws5r as the extremum line.', 'ws5r',
+       C.full_tr, C.full_pk, C.TXT.format(L='ws5r'),
+       'yes if precision >= base (ws5r extremum on an established ws30r side) + 5 points on both tables, days_held >= 5 on both (a perfect day holds), events_predicted >= 15% of events on both',
+       __file__, lines=['ws5r', 'ws30r'], base_tr=C.est_tr, base_pk=C.est_pk, yes=lambda R: H.std_yes(R, 5, 5, 0.15))

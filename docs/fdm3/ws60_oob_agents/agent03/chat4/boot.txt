@@ -1,0 +1,46 @@
+| id | 1min clean gaps | Wilson LB | 3min clean gaps | Wilson LB | run17 1min / 3min |
+|---|---|---|---|---|---|
+| C78 | 17/17 | 0.816 | 17/17 | 0.816 | 555.4 / 549.0 |
+| C79 | 17/17 | 0.816 | 17/17 | 0.816 | 551.4 / 549.0 |
+| U2 | 17/17 | 0.816 | 17/17 | 0.816 | 555.4 / 549.7 |
+| C54 | 17/17 | 0.816 | 17/17 | 0.816 | 549.1 / 542.3 |
+| C65 | 17/17 | 0.816 | 17/17 | 0.816 | 542.8 / 536.6 |
+| C47 | 16/17 | 0.730 | 16/17 | 0.730 | 528.8 / 524.5 |
+| U56 | 16/17 | 0.730 | 16/17 | 0.730 | 527.6 / 521.6 |
+| C56 | 16/17 | 0.730 | 16/17 | 0.730 | 510.7 / 505.6 |
+| U12b | 16/17 | 0.730 | 16/17 | 0.730 | 517.6 / 503.8 |
+| U13b | 16/17 | 0.730 | 16/17 | 0.730 | 515.2 / 503.6 |
+| U12 | 16/17 | 0.730 | 16/17 | 0.730 | 513.3 / 501.2 |
+| C12 | 16/17 | 0.730 | 16/17 | 0.730 | 496.4 / 485.1 |
+| C13 | 16/17 | 0.730 | 16/17 | 0.730 | 496.4 / 485.1 |
+
+| A vs B | table | events A > B / A = B / A < B | A > B in draws | A = B | A < B | verdict |
+|---|---|---|---|---|---|---|
+| C78 vs C54 | 1min | 6 / 11 / 0 | 1.000 | 0.000 | 0.000 | SETTLED, equal-or-above on all 17 |
+| C78 vs C54 | 3min | 7 / 10 / 0 | 1.000 | 0.000 | 0.000 | SETTLED, equal-or-above on all 17 |
+| C79 vs C65 | 1min | 6 / 11 / 0 | 1.000 | 0.000 | 0.000 | SETTLED, equal-or-above on all 17 |
+| C79 vs C65 | 3min | 8 / 9 / 0 | 1.000 | 0.000 | 0.000 | SETTLED, equal-or-above on all 17 |
+| U2 vs C78 | 1min | 0 / 17 / 0 | 0.000 | 1.000 | 0.000 | OPEN, equal-or-above on all 17 |
+| U2 vs C78 | 3min | 1 / 16 / 0 | 0.646 | 0.354 | 0.000 | OPEN, equal-or-above on all 17 |
+| C78 vs C79 | 1min | 3 / 14 / 0 | 0.963 | 0.037 | 0.000 | OPEN |
+| C78 vs C79 | 3min | 1 / 15 / 1 | 0.350 | 0.300 | 0.350 | OPEN |
+| C79 vs C47 | 1min | 7 / 7 / 3 | 0.712 | 0.001 | 0.287 | OPEN |
+| C79 vs C47 | 3min | 7 / 9 / 1 | 0.754 | 0.000 | 0.245 | OPEN |
+| C47 vs U56 | 1min | 5 / 9 / 3 | 0.594 | 0.003 | 0.404 | OPEN |
+| C47 vs U56 | 3min | 4 / 10 / 3 | 0.646 | 0.008 | 0.347 | OPEN |
+| U56 vs C56 | 1min | 9 / 8 / 0 | 1.000 | 0.000 | 0.000 | SETTLED, equal-or-above on all 17 |
+| U56 vs C56 | 3min | 10 / 7 / 0 | 1.000 | 0.000 | 0.000 | SETTLED, equal-or-above on all 17 |
+| U56 vs U12b | 1min | 2 / 10 / 5 | 0.828 | 0.001 | 0.171 | OPEN |
+| U56 vs U12b | 3min | 3 / 10 / 4 | 0.961 | 0.001 | 0.038 | OPEN |
+| U12b vs C12 | 1min | 11 / 6 / 0 | 1.000 | 0.000 | 0.000 | SETTLED, equal-or-above on all 17 |
+| U12b vs C12 | 3min | 10 / 7 / 0 | 1.000 | 0.000 | 0.000 | SETTLED, equal-or-above on all 17 |
+| U12b vs U12 | 1min | 5 / 12 / 0 | 0.998 | 0.002 | 0.000 | SETTLED, equal-or-above on all 17 |
+| U12b vs U12 | 3min | 4 / 13 / 0 | 0.988 | 0.012 | 0.000 | SETTLED, equal-or-above on all 17 |
+| U12b vs U13b | 1min | 2 / 15 / 0 | 0.879 | 0.121 | 0.000 | OPEN, equal-or-above on all 17 |
+| U12b vs U13b | 3min | 1 / 16 / 0 | 0.641 | 0.359 | 0.000 | OPEN, equal-or-above on all 17 |
+| U13b vs C13 | 1min | 10 / 7 / 0 | 1.000 | 0.000 | 0.000 | SETTLED, equal-or-above on all 17 |
+| U13b vs C13 | 3min | 10 / 7 / 0 | 1.000 | 0.000 | 0.000 | SETTLED, equal-or-above on all 17 |
+| C47 vs C56 | 1min | 12 / 2 / 3 | 0.963 | 0.000 | 0.037 | SETTLED |
+| C47 vs C56 | 3min | 12 / 2 / 3 | 0.963 | 0.002 | 0.036 | SETTLED |
+| U56 vs C12 | 1min | 11 / 6 / 0 | 1.000 | 0.000 | 0.000 | SETTLED, equal-or-above on all 17 |
+| U56 vs C12 | 3min | 13 / 4 / 0 | 1.000 | 0.000 | 0.000 | SETTLED, equal-or-above on all 17 |

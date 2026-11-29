@@ -1,0 +1,12 @@
+C36   1min C/P  72/ 75=0.960 ev 15/17 lead1 536.0 | stab 15 med 536.0 m17 493.4 share 0.959 | gaps 16 clean 15 1st 15 | order 72/75 agree 75 | armed 72/75 | days clean 6/7
+C36   3min C/P  67/ 70=0.957 ev 15/17 lead1 519.0 | stab 15 med 519.0 m17 480.2 share 0.955 | gaps 16 clean 15 1st 15 | order 67/70 agree 70 | armed 67/70 | days clean 6/7
+C2    1min C/P 155/155=1.000 ev 15/17 lead1 536.0 | stab 15 med 536.0 m17 481.9 share 0.945 | gaps 15 clean 15 1st 15 | order 155/155 agree 155 | armed 139/139 | days clean 7/7
+C2    3min C/P 116/116=1.000 ev 15/17 lead1 534.0 | stab 15 med 534.0 m17 476.8 share 0.945 | gaps 15 clean 15 1st 15 | order 116/116 agree 116 | armed 106/106 | days clean 7/7
+C16   1min C/P 149/149=1.000 ev 15/17 lead1 536.0 | stab 15 med 536.0 m17 500.8 share 0.969 | gaps 15 clean 15 1st 15 | order 149/149 agree 149 | armed 149/149 | days clean 7/7
+C16   3min C/P 131/131=1.000 ev 15/17 lead1 534.0 | stab 15 med 534.0 m17 493.9 share 0.955 | gaps 15 clean 15 1st 15 | order 131/131 agree 131 | armed 131/131 | days clean 7/7
+C38   1min C/P 240/255=0.941 ev 15/17 lead1 536.0 | stab 15 med 536.0 m17 504.4 share 0.977 | gaps 16 clean 15 1st 15 | order 240/255 agree 255 | armed 240/255 | days clean 6/7
+C38   3min C/P 211/225=0.938 ev 15/17 lead1 534.0 | stab 15 med 534.0 m17 496.8 share 0.96 | gaps 16 clean 15 1st 15 | order 211/225 agree 225 | armed 211/225 | days clean 6/7
+C49   1min C/P 387/396=0.977 ev 15/17 lead1 536.0 | stab 15 med 536.0 m17 491.1 share 0.966 | gaps 16 clean 15 1st 15 | order 387/396 agree 396 | armed 300/303 | days clean 5/7
+C49   3min C/P 268/274=0.978 ev 15/17 lead1 534.0 | stab 15 med 534.0 m17 489.5 share 0.959 | gaps 16 clean 15 1st 15 | order 268/274 agree 274 | armed 211/214 | days clean 5/7
+C50   1min C/P  77/ 77=1.000 ev 15/17 lead1 535.0 | stab 15 med 535.0 m17 486.2 share 0.952 | gaps 15 clean 15 1st 15 | order 77/77 agree 77 | armed 77/77 | days clean 7/7
+C50   3min C/P  54/ 54=1.000 ev 13/17 lead1 576.0 | stab 13 med 576.0 m17 443.1 share 0.945 | gaps 13 clean 13 1st 13 | order 54/54 agree 54 | armed 54/54 | days clean 7/7

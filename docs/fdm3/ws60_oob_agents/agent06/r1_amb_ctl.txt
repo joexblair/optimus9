@@ -1,0 +1,6 @@
+| id | table | both-armed C/P | gaps with a call | gaps all right | gap 2 (O->O) C/P | gap 2 first right call, min before | other gaps C/P |
+|---|---|---|---|---|---|---|---|
+| CTL-A | 1min | 2440/3040 | 16 | 15 | 0/600 | - | 2440/2440 |
+| CTL-A | 3min | 816/1016 | 16 | 15 | 0/200 | - | 816/816 |
+| CTL-B | 1min | 0/0 | 0 | 0 | 0/0 | - | 0/0 |
+| CTL-B | 3min | 0/0 | 0 | 0 | 0/0 | - | 0/0 |

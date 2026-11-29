@@ -1,0 +1,356 @@
+{
+ "C1|1min": {
+  "cuts": 40,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C51|1min": {
+  "cuts": 38,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C52|1min": {
+  "cuts": 39,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C11|1min": {
+  "cuts": 40,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C12|1min": {
+  "cuts": 39,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C13|1min": {
+  "cuts": 40,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C53|1min": {
+  "cuts": 39,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C16|1min": {
+  "cuts": 37,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 15,
+  "first": null,
+  "ex": []
+ },
+ "C41c|1min": {
+  "cuts": 37,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 16,
+  "first": null,
+  "ex": []
+ },
+ "C48c|1min": {
+  "cuts": 40,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C46|1min": {
+  "cuts": 40,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C47|1min": {
+  "cuts": 40,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C48|1min": {
+  "cuts": 38,
+  "diff": 32,
+  "lost": 0,
+  "extra": 144,
+  "E_lost": 0,
+  "E": 17,
+  "first": "2026-09-28 06:00:00",
+  "ex": [
+   [
+    "2026-09-28 06:00:00",
+    0,
+    3
+   ],
+   [
+    "2026-09-28 14:34:00",
+    0,
+    3
+   ],
+   [
+    "2026-09-28 18:00:00",
+    0,
+    5
+   ]
+  ]
+ },
+ "C41|1min": {
+  "cuts": 37,
+  "diff": 10,
+  "lost": 0,
+  "extra": 10,
+  "E_lost": 0,
+  "E": 16,
+  "first": "2026-09-30 15:18:00",
+  "ex": [
+   [
+    "2026-09-30 15:18:00",
+    0,
+    1
+   ],
+   [
+    "2026-09-30 18:00:00",
+    0,
+    1
+   ],
+   [
+    "2026-09-30 23:24:00",
+    0,
+    1
+   ]
+  ]
+ },
+ "C1|3min": {
+  "cuts": 39,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C51|3min": {
+  "cuts": 40,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C52|3min": {
+  "cuts": 39,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C11|3min": {
+  "cuts": 40,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C12|3min": {
+  "cuts": 39,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C13|3min": {
+  "cuts": 39,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C53|3min": {
+  "cuts": 40,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C16|3min": {
+  "cuts": 38,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 15,
+  "first": null,
+  "ex": []
+ },
+ "C41c|3min": {
+  "cuts": 35,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 15,
+  "first": null,
+  "ex": []
+ },
+ "C48c|3min": {
+  "cuts": 39,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C46|3min": {
+  "cuts": 37,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C47|3min": {
+  "cuts": 40,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 17,
+  "first": null,
+  "ex": []
+ },
+ "C48|3min": {
+  "cuts": 39,
+  "diff": 18,
+  "lost": 8,
+  "extra": 38,
+  "E_lost": 0,
+  "E": 17,
+  "first": "2026-09-28 00:06:00",
+  "ex": [
+   [
+    "2026-09-28 00:06:00",
+    2,
+    0
+   ],
+   [
+    "2026-09-28 03:33:00",
+    2,
+    0
+   ],
+   [
+    "2026-09-28 18:00:00",
+    0,
+    1
+   ]
+  ]
+ },
+ "C41|3min": {
+  "cuts": 36,
+  "diff": 1,
+  "lost": 1,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 15,
+  "first": "2026-09-28 18:48:00",
+  "ex": [
+   [
+    "2026-09-28 18:48:00",
+    1,
+    0
+   ]
+  ]
+ },
+ "C32|1min": {
+  "cuts": 33,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 15,
+  "first": null,
+  "ex": []
+ },
+ "C32|3min": {
+  "cuts": 33,
+  "diff": 0,
+  "lost": 0,
+  "extra": 0,
+  "E_lost": 0,
+  "E": 15,
+  "first": null,
+  "ex": []
+ }
+}

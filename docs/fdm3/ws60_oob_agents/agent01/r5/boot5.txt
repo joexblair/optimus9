@@ -1,0 +1,53 @@
+(a) pairwise steps: share of draws with A > B (= ties not counted as >)
+
+| A vs B | events A > B / = / < , 1min ; 3min | draws A > B lead17 1m / 3m | draws A > B run17 1m / 3m | verdict (lead17) |
+|---|---|---|---|---|
+| C80 vs C78 | 0 / 17 / 0 ; 1 / 16 / 0 | 0.000 / 0.644 | 0.000 / 0.644 | OPEN |
+| C81 vs C56 | 9 / 8 / 0 ; 10 / 7 / 0 | 1.000 / 1.000 | 1.000 / 1.000 | SETTLED |
+| C82 vs C12 | 11 / 6 / 0 ; 10 / 7 / 0 | 1.000 / 1.000 | 1.000 / 1.000 | SETTLED |
+| C82 vs C89 | 5 / 12 / 0 ; 4 / 13 / 0 | 0.998 / 0.990 | 0.998 / 0.990 | SETTLED |
+| C89 vs C12 | 9 / 8 / 0 ; 10 / 7 / 0 | 1.000 / 1.000 | 1.000 / 1.000 | SETTLED |
+| C78 vs C79 | 3 / 14 / 0 ; 1 / 15 / 1 | 0.963 / 0.356 | 0.963 / 0.356 | OPEN |
+| C79 vs C47 | 7 / 7 / 3 ; 7 / 9 / 1 | 0.695 / 0.745 | 0.708 / 0.751 | OPEN |
+| C47 vs C81 | 5 / 10 / 2 ; 4 / 11 / 2 | 0.992 / 0.965 | 0.591 / 0.651 | SETTLED |
+| C81 vs C82 | 1 / 10 / 6 ; 2 / 10 / 5 | 0.278 / 0.606 | 0.830 / 0.962 | OPEN |
+
+(b) slot winners per draw (shared rule inside each line set)
+
+| line set | id | draws won |
+|---|---|---|
+| all six | C78 | 0.356 |
+| all six | C80 | 0.644 |
+| ws3r ws10r ws15r ws30r ws60r | C79 | 1.000 |
+| ws3r ws5r ws10r ws60r | C47 | 1.000 |
+| ws3r ws60r | C81 | 1.000 |
+| ws3r ws60r | C56 | 0.000 |
+| ws3r ws15r ws30r ws60r | C82 | 1.000 |
+| ws3r ws15r ws30r ws60r | C89 | 0.000 |
+| ws3r ws15r ws30r ws60r | C12 | 0.000 |
+
+(c) the top-5 order per draw
+
+| order | draws |
+|---|---|
+| C80, C79, C47, C81, C82 | 0.209 |
+| C78, C79, C47, C81, C82 | 0.136 |
+| C79, C80, C82, C47, C81 | 0.100 |
+| C80, C79, C47, C82, C81 | 0.080 |
+| C78, C79, C82, C47, C81 | 0.074 |
+| C47, C80, C79, C81, C82 | 0.069 |
+| C78, C79, C47, C82, C81 | 0.060 |
+| C80, C79, C82, C47, C81 | 0.052 |
+| voted order C78, C79, C47, C81, C82 | 0.136 |
+| the voted 5 ids, any order | 0.356 |
+
+(d) the same orders by line set (six lines, five lines, C47 set, ws3r ws60r, ws3r ws15r ws30r ws60r)
+
+| order by line set | draws |
+|---|---|
+| six, five, C47 set, ws3r, ws3r15/30 | 0.344 |
+| six, five, C47 set, ws3r15/30, ws3r | 0.140 |
+| six, five, ws3r15/30, C47 set, ws3r | 0.125 |
+| C47 set, six, five, ws3r, ws3r15/30 | 0.104 |
+| five, six, ws3r15/30, C47 set, ws3r | 0.100 |
+| (draws holding event #2, 2026-09-29 08:00:00, where every wrong call of C47 / C81 / C82 sits) | 0.638 |
