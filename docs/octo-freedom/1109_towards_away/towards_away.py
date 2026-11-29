@@ -213,9 +213,10 @@ def load(tfs=None):
     if tfs is not None:
         tfs = sorted(int(t) for t in tfs)
         EMR = {t: np.asarray(ln.line('ws%dr' % t), float) for t in tfs}
-        CPR = {t: np.asarray(CP.series(EMR[t], t * 60), float) for t in tfs}
+        #   HIS 1127 ln.tf_seconds: t x 60 for every ws{t}, and the seconds themselves for g15 (-15) and g30 (-30)
+        CPR = {t: np.asarray(CP.series(EMR[t], ln.tf_seconds(t)), float) for t in tfs}
         EMM = {t: np.asarray(ln.line('ws%dMage' % t), float) for t in tfs}
-        CPM = {t: np.asarray(CP.series(EMM[t], t * 60), float) for t in tfs}
+        CPM = {t: np.asarray(CP.series(EMM[t], ln.tf_seconds(t)), float) for t in tfs}
         #   the row rule reads ws{ROWX_TF_LO}e..ws{ROWX_TF_HI}e whatever TFs carry a state
         E = {t: WSE.line(t) for t in sorted(set(tfs) | set(range(TK.ROWX_TF_LO, TK.ROWX_TF_HI + 1)))}
         return dict(EMR=EMR, CPR=CPR, EMM=EMM, CPM=CPM, E=E, TFS=tfs)
@@ -258,6 +259,14 @@ def vote(v, side, fnc=None):
     return (np.asarray(v, float) >= e) if int(side) > 0 else (np.asarray(v, float) <= e)
 
 
+def gap_of(t):
+    """Lift-off's sample gap for TF key t, in bars - v4's K.gap_for, TF minutes x GAP_PER_TF rounded, at least 1. HIS 1127
+    a sub-minute key (g15, g30) is its seconds / 60 minutes through the same rule: 0.25 x 2.8 and 0.5 x 2.8 both give 1."""
+    if int(t) > 0:
+        return K.gap_for(t)
+    return max(1, int(round(ln.tf_seconds(t) / 60.0 * float(K.GAP_PER_TF))))
+
+
 def lift_knobs(lift=None):
     """The (tolerance, hold) towards/away's lift-off reads use. -> (r-points, bars). `lift` None is v4's banked pair
     (LIFT_TOL 2.0, LIFT_WOB 8), read live from v4_knobs; HIS 1120 the fdm3-oracle page can pass its own - see run."""
@@ -273,7 +282,7 @@ def lift_extrema(LN, t, side, a=False, lift=None):
     `a` HIS 1115 "A" (jig.at_extreme `line_extreme`): the window extreme off every bar of the span. Default off.
     `lift` (tolerance, hold) as lift_knobs; the stamp is the lift bar + hold - 1, lift-off's own rule (K.lift_stamp)."""
     tol, wob = lift_knobs(lift)
-    lp = JIG.lift_off_pivot(LN['EMR'][t], side, K.LIFT_PTS, K.gap_for(t), tol, wob, line_extreme=a)
+    lp = JIG.lift_off_pivot(LN['EMR'][t], side, K.LIFT_PTS, gap_of(t), tol, wob, line_extreme=a)
     lb = sorted(lp)
     st = np.asarray([int(b) + wob - 1 for b in lb], int)
     pv = np.asarray([lp[b] for b in lb], int)
@@ -289,7 +298,7 @@ def lift_extrema_e(LN, t, side, a=False, lift=None):
     """
     tol, wob = lift_knobs(lift)
     ep = LE.get(t, len(LN['EMR'][t]), side)
-    ev = [] if ep is None else JIG.lift_off_e(LN['EMR'][t], side, K.LIFT_PTS, K.gap_for(t), tol, wob, ep,
+    ev = [] if ep is None else JIG.lift_off_e(LN['EMR'][t], side, K.LIFT_PTS, gap_of(t), tol, wob, ep,
                                              line_extreme=a)
     st = np.asarray([x[0] for x in ev], int)
     pv = np.asarray([x[1] for x in ev], int)

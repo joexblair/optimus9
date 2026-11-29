@@ -31,6 +31,10 @@ class RealtimeDriver:
         time.sleep(max(0.0, (nxt - now) / 1000.0))
 
     def run(self, max_bars=None):
+        #   HIS 1127: o9-live is DISABLED-UNTIL-BUILT until there is a reliable read of macro impacts - the realtime loop
+        #   refuses to start whatever launched it. docs/o9-live/o9live_macro_impacts_spec.md
+        from optimus9.live.macro_gate import require_macro_read
+        require_macro_read()
         n = errs = 0
         while max_bars is None or n < max_bars:
             self._sleep_to_seam()

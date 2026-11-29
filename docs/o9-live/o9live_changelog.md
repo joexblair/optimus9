@@ -5,6 +5,7 @@ their spec/memory rather than restate it (SRP). Newest first.
 
 | date | tweak | status | reason | ref |
 |---|---|---|---|---|
+| 2026-11-27 | **disabled-until-built** — o9-live refuses to start (`macro_gate.require_macro_read` in `ops/run_o9live.py` and `RealtimeDriver.run`) | **APPLIED** | Joe 1127: *"ensure that o9-live can't start until we have a reliable read of any macro impacts"*, after the 2026-09-13 22:00 UTC selloff at the CME weekly reopen | `o9live_macro_impacts_spec.md` |
 | 2026-07-09 | **o9_trade_archive** — durable closed-trade store, `mmdd_NN` labels (e.g. 0709_01), reset-immune | **APPLIED** | The ledger wipes on reset; the stop-tool needs a persistent trade history + stable pine labels | ledger `_archive`, `stop_emit.py` |
 | 2026-07-09 | Exit **curl-cascade** — gate s7r breach-then-OOB-coarse-curl@105s + unlatch s5r coarse-curl@40s | **APPLIED** (folded to `lr_exit_v2`, DB `lp_config`) | +1.2% v2_walk (6wk); signal-timing, robust under cost; captures more MFE on a confirmed reversal | [[project_exit_curl]], `docs/exit_brd.md`, `exit_curl_ab.py` |
 | 2026-07-09 | Fixed **take-profit** overlay | **DROPPED** | Catastrophic (−23%→−100%): caps fat-tail winners; give-back savings dwarfed. win% climbs while PnL→0 | [[project_exit_curl]] |

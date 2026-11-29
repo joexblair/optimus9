@@ -1015,6 +1015,27 @@ def oob_ib_cross(line, hi, lo, xwob):
     return out
 
 
+def oob_dwell_ib_cross(line, hi, lo, dwell_bars):
+    """[PRODUCER · HIS 1126] OOB -> IB crossings that follow an unbroken same-side oob DWELL. -> [(k, side, dwell)].
+
+    Built for HIS 1126 *"the anchor will be set on every g45Mage to ib, where g45Mage has dwelled oob for {knob:2,
+    'fdm3-div-g45-min-dwell`} minutes"*; that anchor was dropped the same day (*"drop g45Mage as the anchor"*), and
+    fdm3_div now calls it at 1 bar on closed-prev ws1b for the cross AND its oob run. `k` is the cross - the first IB bar, `oob_ib_cross` at xwob 1 (no IB hold:
+    his anchor is set at the cross); `side` +1 the run was hi, -1 lo; `dwell` the bars of the unbroken same-side oob
+    run ending at k - 1. Only crosses whose dwell is at least `dwell_bars` are returned. A NaN bar is neither oob nor
+    ib, so it breaks a run. CAUSAL: each cross reads only k and the bars before it."""
+    v = np.asarray(line, float)
+    oh, ol = v >= hi, v <= lo
+    idx = np.arange(len(v))
+    runs = {s: (idx + 1) - np.maximum.accumulate(np.where(m, 0, idx + 1)) for s, m in ((1, oh), (-1, ol))}
+    out = []
+    for k, _c, sd in oob_ib_cross(v, hi, lo, 1):
+        d = int(runs[sd][k - 1])
+        if d >= max(1, int(dwell_bars)):
+            out.append((int(k), int(sd), d))
+    return out
+
+
 # ── SWEEP-PIVOTS: THE FOUR-READ PIVOTS (HIS 1118) AND THEIR REPAIR (HIS 1125) ────────────────────────────────
 # HIS 1125: *"sweep-pivots' role is to detect extrema and label them as pivots"* / *"this isn't a new mode, it's a
 # repair of the existing ib to ib mech"* / *"make the repaired mode the default for sweep pivots.  ensure everything is

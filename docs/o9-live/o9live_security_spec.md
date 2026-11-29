@@ -92,13 +92,14 @@ The incident record for all of this is `docs/octo-freedom/1002_outage_diagnostic
 |---|---|---|
 | unclosed bar | a decide whose window would end on a bar that has not closed is refused (an `ERROR` bar line); the next decide steps over the missed bars | Joe 1002 |
 | feed gap | a gap under 5 min: opens inside it are placed, late. 5 min or more: none placed, each written as `non-trading octo-sig` | Joe 1002: *"if the gap is less than 5 minutes, yes - place the trade"* |
+| **macro impacts** | **`disabled-until-built`: o9-live refuses to start until there is a reliable read of macro impacts** | Joe 1127, `optimus9/live/macro_gate.py`, `o9live_macro_impacts_spec.md` |
 | operator halt | the UI's halt stops new trades; closes still run | `o9_control.halted` |
 | operator flatten | the UI's flatten closes both legs on the next bar | `o9_control.flatten_req` |
 | order size | dynamic leverage at 2% risk, never more than 66,000 coins per order | Joe 1005 |
 
 ## 8. Restarting a component
 
-Restart o9-live or fakeAPI only while flat (`o9_ledger` has no open leg). Precedent: 10-02 21:16–21:21
+o9-live is `disabled-until-built` since 2026-11-27 and refuses to start (macro impacts, Joe 1127). Restart o9-live or fakeAPI only while flat (`o9_ledger` has no open leg). Precedent: 10-02 21:16–21:21
 and 10-11 21:51–21:54, 0 missing bars.
 
 | component | how | needs |

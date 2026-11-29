@@ -1,5 +1,8 @@
 # o9-live — arm-delay system spec
 
+> **STATUS 2026-11-27: `disabled-until-built`.** o9-live refuses to start until there is a reliable read of macro
+> impacts — Joe 1127. See [o9live_macro_impacts_spec.md](./o9live_macro_impacts_spec.md).
+
 The strategy o9-live must implement, one doc per logical group. Goal (`handover_o9live_reconcile`):
 backtest profitable ⇒ make o9-live MATCH it.
 
@@ -27,6 +30,7 @@ lever that closes the gap without touching a signal.**
 7. [Tape & value hazards](./tape_hazards.md) — bar-open sawtooth, filler-invisible, ARM-DRIFT convergence.
 8. [Cost & edge](./cost_and_edge.md) — the cost model and everything tested-and-killed.
 9. [Constraints & open items](./constraints_and_open_items.md) — standing rules and the live fork list.
+10. [Macro impacts](./o9live_macro_impacts_spec.md) — **disabled-until-built**: the start gate, the 2026-09-13 22:00 UTC case, his open questions.
 
 ## Code
 - `arm_walk.py` (repo root) — the reusable causal ladder (`Board`, `walk`, `tp_tf`, `take_profit`,

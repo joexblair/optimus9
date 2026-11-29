@@ -77,6 +77,8 @@ def has(tf):
     fdm3-htf-oracle page's own cache holds (ln.X_DIR)."""
     import ln
     tf = int(tf)
+    if getattr(ln, 'ALIAS', None) is not None and ('ws%de' % tf) in ln.ALIAS:   # HIS 1127 a q line, inside its context
+        return True
     return TF_LO <= tf <= TF_HI or (ln.X_DIR is not None and os.path.exists(os.path.join(ln.X_DIR, 'ws%de.npy' % tf)))
 
 
@@ -88,6 +90,8 @@ def line(tf):
     cache through ln - which refuses a TF that cache does not hold."""
     import ln
     tf = int(tf)
+    if getattr(ln, 'ALIAS', None) is not None and ('ws%de' % tf) in ln.ALIAS:   # HIS 1127 a q line, inside its context
+        return np.asarray(ln.line('ws%de' % tf), float)
     if TF_LO <= tf <= TF_HI:
         return lines()[tf]
     if tf not in _XLINES:

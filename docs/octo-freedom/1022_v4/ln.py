@@ -51,10 +51,22 @@ R_DIR = None
 #   page's own directory (docs/fdm3/fdm3_htf_lines.use). None = not this process. A name it holds is read from it
 #   first; every other name resolves as before, so a line no cache holds still refuses.
 X_DIR = None
+#   HIS 1127 the q lines (docs/fdm3/fdm3_q_lines.active): {name: .npy path} - inside that context ws{m}{role} reads the
+#   QUAD line for the q TFs, first, before every other resolver. None everywhere else, so nothing else moves.
+ALIAS = None
+
+
+def tf_seconds(t):
+    """A timeframe key's length in seconds. ws{t} is t minutes; HIS 1127 a NEGATIVE key is that many SECONDS - g15 is
+    -15, g30 is -30, the sub-minute lines fdm3-oracle reads under ALIAS. -> int."""
+    t = int(t)
+    return -t if t < 0 else 60 * t
 
 
 def line(name):
     """ws7r -> the array. tf from the digits, role from the tail."""
+    if ALIAS is not None and name in ALIAS:
+        return np.asarray(np.load(ALIAS[name], mmap_mode='r'), float)[:N]
     if X_DIR is not None and os.path.exists(os.path.join(X_DIR, name + '.npy')):
         return np.asarray(np.load(os.path.join(X_DIR, name + '.npy'), mmap_mode='r'), float)[:N]
     i = 2

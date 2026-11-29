@@ -28,6 +28,12 @@ pages read - and NOT build_ws_lines' own 2026-09-30 default.
 IDEMPOTENT: INSERT IGNORE on the ic unique key (is, itf, il, live_after); a second run writes nothing
 and builds nothing.
 
+HIS 1126 gcws45Mage: *"the anchor will be set on every g45Mage to ib"*, his answer *"Build gcws45Mage"* - the
+same family copy for the Mage suffix (gcws15Mage / gcws30Mage: bb 38|0.93|close, emerging), live after
+2026-11-26 00:00:00:
+
+    python3 apply_gcws45_indicator_configs.py --suffix Mage --live-after '2026-11-26 00:00:00' [--dry]
+
     python3 apply_gcws45_indicator_configs.py [--dry]
 """
 import datetime as dt
@@ -51,6 +57,11 @@ SAME = ('ic_line_type', 'ic_src', 'ic_high_boundary', 'ic_low_boundary', 'ic_bb_
 
 
 def main(dry=False):
+    global SUFFIXES, LIVE_AFTER
+    if '--suffix' in sys.argv:                          # HIS 1126 gcws45Mage
+        SUFFIXES = (sys.argv[sys.argv.index('--suffix') + 1],)
+    if '--live-after' in sys.argv:
+        LIVE_AFTER = sys.argv[sys.argv.index('--live-after') + 1]
     db = DatabaseManager(**get_db_config()); db.connect()
 
     # 1. the family config per suffix, from the live 15 s and 30 s rows

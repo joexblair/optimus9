@@ -203,6 +203,7 @@ Scratch: scratchpad/gpucpu/.
 
 usage: fdm3_oracle.py [port]   then open http://127.0.0.1:<port>
 """
+import contextlib
 import hashlib
 import io
 import json
@@ -299,8 +300,23 @@ HTF_COLS = (20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 45, 60, 90, 120, 240)   
 LINES = ['ws%d' % t for t in range(1, 16)]      # HIS 1109 wsf + ws13..ws15 HIS 1111; HIS 1115 *"drop the gcws15 and gcws30
 #                                                 columns"*
 SUMS = [('ws16-22', range(16, 23)), ('ws23-30', range(23, 31))]   # HIS 1111 two right columns (1109: ws13-20, ws21-30)
+#   HIS 1127 fdm3-oracle: *"drop legmage and ws23-30"* / *"add g30 and g15, to the left of ws1"*, his answers *"g15, g30,
+#   ws1"* and *"Same as ws1"*: g15 and g30 on the 15 s and 30 s lines of docs/fdm3/fdm3_g_lines.py, their towards/away key
+#   minus their seconds (ln.tf_seconds). The ws23-30 sum column goes; legMage goes below (MNR_LABELS)
+G_COLS = ('g15', 'g30') if not HTF else ()
+G_KEY = {'g15': -15, 'g30': -30}
+if not HTF:
+    LINES = list(G_COLS) + LINES
+    SUMS = [('ws16-22', range(16, 23))]
 if HTF:                                         # HIS 1124: his 16 columns are every column but the time; no sums
     LINES, SUMS = ['ws%d' % t for t in HTF_COLS], []
+#   HIS 1127 *"build 2 new lines, qws120r and qws240r. the q is for quad"* / *"add these two columns betweeen 'ws240' and
+#   'ws5 vw pct'"*, his answer *"Same as ws240"*: two more columns on fdm3-htf-oracle, after ws240 and before the VWAP
+#   columns, on the q lines of docs/fdm3/fdm3_q_lines.py. COLT is the key a column's state, lines and b9 read under: its
+#   TF for a ws{TF} column, its own name for a q column (whose lines run at 30 / 60 minutes in their own towards/away run)
+Q_COLS = ('qws120', 'qws240') if HTF else ()
+LINES = LINES + list(Q_COLS)
+COLT = {n: (n if n in Q_COLS else G_KEY[n] if n in G_COLS else int(n[2:])) for n in LINES}
 CONTROL_FLAGGED = 257295        # 1109 measurement: the 14 wsf columns' cells at -1 or +1, whole tape
 CONTROL_LINES = ['gcws15', 'gcws30'] + ['ws%d' % t for t in range(1, 13)]   # the 1109 control's 14 lines - gcws15 and
 #                                 gcws30 are still read for it, though the page no longer shows them (HIS 1115)
@@ -317,8 +333,10 @@ SL_NONE = -1                    # SL% x 100 where no leg ends in the window, or 
 #   not happened yet on every row but the last. It is also the quantity he asked about: *"the max
 #   oob is derived during the period where an incoming trade ends and an outgoing trade begins. how
 #   do we make sure that the max oob seen at the pivot is consumed by the outgoing trade?"*
-MNR_LABELS = ('legMage',)
-MNR_TOPS = (15,)                # the climb runs ws1..ws15
+#   HIS 1127 fdm3-oracle *"drop legmage"*: no legMage byte or column - and so no `sml` / `lrg` under it - on fdm3-oracle.
+#   fdm3-htf-oracle keeps the byte it never printed, so its rows do not move
+MNR_LABELS = ('legMage',) if HTF else ()
+MNR_TOPS = (15,) if HTF else ()  # the climb runs ws1..ws15
 MNR_LO = 1                      # HIS 1117: *"we'll settle on ws1 to ws25"* - ws1 adds no leg end that
 #                                 ws2 does not already give, but he keeps it: *"m-no-rev is a 'keep
 #                                 walking' gate, not a 'bet the bank on it' event"*
@@ -358,10 +376,19 @@ VW_SWAP = os.environ.get('FDM3_VW_SWAP', '0') == '1'
 #   HIS 1125 *"for each ws1 time row, add a 4th "line" in the ws{TF} columns. this new line will present the r line's
 #   value, rounded to 1dp"*, his answer *"The b9's read"*: the r the b9 band is placed from (ifp_value at the print bar),
 #   x 10 as an int16 per line, -32768 none. fdm3-htf-oracle only; his answer *"Taller rows"*: 66 px
-RL_BYTES = 2 * len(LINES) if HTF else 0
+RL_BYTES = 2 * len(LINES)         # HIS 1127 fdm3-oracle too: *"add the emerging r values, following the htf-oracle's row
+#                                   format"*, his answer *"The b9's read, as 8796"*
 VW_BYTES = VW_N * len(VW_TFS)
 VW_NOTE = []                    # the start-up's VWAP lines, one per TF - a list so the child can hand it back
-STRIDE = (len(LINES) + 2 * len(SUMS) + len(LINES) + len(SUMS) + VW_BYTES + RL_BYTES
+#   HIS 1126 *"for ws1-6r, test for divergence using anchor-floater"* / *"add a row between up|dn and AW/TO for the
+#   output. the output will print DIV or PM (or blank)"* - docs/fdm3/fdm3_div.py has his words, his answers and the rule.
+#   One byte per TF, the row's target-side picking the anchors (his *"the anchor should be set on the target-side"*): 0
+#   blank, 1 DIV, 2 PM.
+#   fdm3-oracle only
+DIV_TFS = () if HTF else (1, 2, 3, 4, 5, 6)
+DIV_BYTES = len(DIV_TFS)
+DIV_NOTE = []                   # the start-up's DIV / PM lines - a list so the child can hand it back
+STRIDE = (len(LINES) + 2 * len(SUMS) + len(LINES) + len(SUMS) + VW_BYTES + RL_BYTES + DIV_BYTES
           + len(LINES) + 3 + len(MNR_TOPS))      # bytes per row:
 #   the TO/AW codes, the TO/AW counts, the cross codes (HIS 1110: 1 X, 2 E, 3 both, on the row's target-side; +4 the
 #   line reads AW on this row and TO on the row before, HIS 1110 TO -> AW flip; +8 ws1 only, TO(exf) on this row and
@@ -469,15 +496,12 @@ assert len(IFP_EDGES) % 2 == 0 and list(IFP_EDGES) == sorted(set(IFP_EDGES)), IF
 IFP_LABELS = tuple('%+d' % k if k else '0' for k in range(-len(IFP_EDGES) // 2, len(IFP_EDGES) // 2 + 1))
 assert len(IFP_LABELS) <= 15, 'the band+1 has four bits'
 #   HIS 1121 on 8793: *"for coloring: when a highband line (ws8-15) flips from +4 to +3, or from -4 to -3, print the 3
-#   in red"*, his answers "Yes, suffix alone", "+3 / -3, sign and digit" and "Yes, any drop off ±4". +32 in the cross
-#   code on a ws8..ws15 row whose suffix is under +4 where the row before printed +4, or over -4 where the row before
-#   printed -4, whatever the tag on either row - that row only, whichever pseudo trade the row before is in, the TO ->
-#   AW flip's own rule for the row before. Only a page with his +4 and -4 has them, so a seven-band page never sets it.
-#   HIS 1122: *"there is a red colouring applied to hband (high band lines) when 4 flips to 3.  expand the red colour
-#   mech's coverage to include ws2-ws15"*. The rule is unchanged; only its lines move from ws8..ws15 to ws2..ws15.
+#   in red"*, his answers "Yes, suffix alone" and "+3 / -3, sign and digit" - the suffix, sign and digit, in red. Only a
+#   page with his +4 and -4 has them, so a seven-band page never sets it.
 IFP_RED4 = len(IFP_LABELS) == 9
-RED4_TFS = tuple(_FKS.RED4_TFS)  # HIS 1122 the lines the red suffix reads, the fdm3 knob RED4_LINES: ws2..ws15 on the
-#                                  bank, ws8..ws15 at his 1121 and on 8794 at his answer *"As it was"*
+RED4_TFS = tuple(_FKS.RED4_TFS)  # the lines the b9 colours read, the fdm3 knob RED4_LINES: HIS 1126 ws1..ws15 on
+#                                  fdm3-oracle; every column on fdm3-htf-oracle (below)
+RED4_TFS += tuple(G_KEY[n] for n in G_COLS)   # HIS 1127 g15 and g30 *"Same as ws1"*, the b9 colours too
 #   HIS 1124 fdm3-htf-oracle, the b9 colours - *"I'm now refering to the 9 bands as `b9`"* / *"a (+/-) 4 to 3 change will
 #   still be coloured in red"* / *"for any of (+/-) 3 to 2, 2 to 1, 1 to 0,  where the change has moved to a band that is
 #   counter trade (existing behaviour), the number will be coloured orange"*. His answers: counter trade is *"Against the
@@ -485,11 +509,14 @@ RED4_TFS = tuple(_FKS.RED4_TFS)  # HIS 1122 the lines the red suffix reads, the 
 #   *"Red against trade only"*; and *"Orange on any such move"*, more than one band too. So on a row whose suffix moved
 #   against the row's target-side from the row before: red when the row before printed -4 (short) / +4 (long), orange
 #   when it printed -3, -2 or -1 (short) / +3, +2 or +1 (long). +64 in the cross code, red's +32 beside it. On all 16
-#   columns. This page (fdm3-oracle) keeps its red as it is.
+#   columns.
+#   HIS 1126 on 8793: *"add the b9 orange and red coloring for all of ws1-ws15 in 8793"*, his answer *"b9 rule replaces
+#   it"* - fdm3-oracle runs the same b9 rule on RED4_TFS, ws1..ws15, and its 1121 red (either direction off +/-4, on
+#   either trade) is gone.
 if HTF:
-    RED4_TFS = tuple(HTF_COLS)
-IFP_REDN = [0]                  # ws2..ws15 cells whose suffix prints red, counted across every state
-IFP_ORGN = [0]                  # HIS 1124 fdm3-htf-oracle: cells whose suffix prints orange, counted across every state
+    RED4_TFS = tuple(HTF_COLS) + Q_COLS            # HIS 1127 the q columns are "Same as ws240", the b9 colours too
+IFP_REDN = [0]                  # the b9 red: cells whose suffix prints red, counted across every state
+IFP_ORGN = [0]                  # the b9 orange: cells whose suffix prints orange, counted across every state
 IFP_DP = 2                      # his 2dp - the value is rounded before it is placed
 IFP_BARE = [0]                  # TO(inf) cells with no value to band, counted across every state
 IFP_INF = [0]                   # TO(inf) cells in all, so the bare share is readable
@@ -564,6 +591,26 @@ if HTF:
     HTF_USE = HL.use(R_CFG)
     TA_TFS = sorted(set(range(15, 31)) | set(HL.NEW) | set(HL.OLD_HI))
     assert TA.s2_tfs(TA_TFS) == list(HTF_COLS), ('the TFs with a state are not his 16 columns', TA.s2_tfs(TA_TFS))
+#   HIS 1127 the q lines: their own cache, read only inside QL.active - see docs/fdm3/fdm3_q_lines.py. QT is each q column's
+#   TF in minutes, the key its lines and state carry inside that run
+Q_USE, QT = None, {}
+if Q_COLS:
+    import fdm3_q_lines as QL  # noqa: E402 - docs/fdm3
+    assert tuple(QL.COLUMNS) == Q_COLS, (QL.COLUMNS, Q_COLS)
+    Q_USE = QL.use(R_CFG)
+    QT = dict(QL.COLUMNS)
+    assert TA.s2_tfs(QL.TFS) == sorted(QT.values()), ('the q TFs with a state are not his two', TA.s2_tfs(QL.TFS))
+#   HIS 1127 g15 and g30: their own cache, read through ln.ALIAS under their keys for the rest of the process. towards/away
+#   runs ws1..ws30 as before plus the two keys; nothing under them, so like ws1 their state is scenario 1 and the row rule
+G_USE = None
+if G_COLS:
+    assert R_USE is not None and PIVOTS == 'two', 'g15 / g30 are built on the two trades and the page\'s own r config'
+    import fdm3_g_lines as GL  # noqa: E402 - docs/fdm3
+    assert tuple(GL.COLUMNS) == G_COLS and all(GL.key(n) == G_KEY[n] for n in G_COLS), (GL.COLUMNS, G_KEY)
+    G_USE = GL.use(R_CFG)
+    GL.activate(R_CFG)
+    TA_TFS = sorted(set(range(1, 31)) | set(G_KEY[n] for n in G_COLS))
+    assert TA.s2_tfs(TA_TFS) == TA_TFS, ('a TF with no state', sorted(set(TA_TFS) - set(TA.s2_tfs(TA_TFS))))
 RUN_A_TFS = [t for t in A_TFS if TA_TFS is None or t in TA_TFS]   # HIS 1117 A ws1-ws6: no such line on fdm3-htf-oracle
 #   HIS 1120, after seeing the whole cell go to "-": *"I only asked for an update on TO, but now the whole row has been
 #   replaced with a "-"  I still need to see the ([inf,exf])[the 7 bands]  data"*, and his answer that TO and AW both
@@ -874,6 +921,11 @@ def build():
         E = RS.load((RS.K0, RS.R0, RS.S0))       # fdm2's emerging r lines, ws1..ws30
     else:                                        # HIS 1121: this page's own r config, from its separate cache
         E = {t: np.asarray(ln.line('ws%dr' % t), float) for t in sorted(set(RC.TFS) | set(TA_TFS or ()))}
+    LNQ = None                                   # HIS 1127 the q lines' own towards/away input, at 30 and 60 minutes
+    if Q_COLS:
+        assert not RPRED_ON, 'r-pred reads no q line'
+        with QL.active(R_CFG):
+            LNQ = TA.load(QL.TFS)
 
     def rpred(name):
         if name.startswith('gc'):                # ln.line multiplies the digits by 60, so the sub-minute lines
@@ -923,9 +975,13 @@ def build():
     #   pair beside it takes. Exactly 50.00 is neither, and so is a bar where the line has no value.
     UD = []
     for name in LINES:
-        v = np.asarray(E[int(name[2:])], float)[prt]
+        if name in Q_COLS:                       # HIS 1127 the q column's own r and Mage
+            v = np.asarray(LNQ['EMR'][QT[name]], float)[prt]
+            _mg = np.asarray(LNQ['EMM'][QT[name]], float)[prt]
+        else:                                    # HIS 1127 g15 / g30 by their key, through ln.ALIAS
+            v = np.asarray(E[COLT[name]], float)[prt]
+            _mg = np.asarray(ln.line('ws%dMage' % COLT[name]), float)[prt]
         code = np.zeros(len(prt), np.int8)
-        _mg = np.asarray(ln.line(name + 'Mage'), float)[prt]
         with np.errstate(invalid='ignore'):
             code |= np.where(_mg > 50.0, 1 << 4, np.where(_mg < 50.0, 2 << 4, 0)).astype(np.int8)
         #   HIS 1117: *"the up/dn pairs stay on 180 and 120"* - SECONDS, so the look-back is pinned
@@ -972,27 +1028,29 @@ def build():
     #   which side prints - crossovers LOW, crossunders HIGH
     XC = {}
     for name in LINES:
-        t = int(name[2:]) if name.startswith('ws') else 0
-        if t not in ST:
+        q = name in Q_COLS                       # HIS 1127 a q column: its own x and e lines at its own TF
+        t = QT[name] if q else COLT[name]
+        if not q and t not in ST:
             continue
         XC[name] = {}
-        for sd in (-1, +1):
-            race = LE.race(t, sd)
-            c = np.zeros(len(prt), np.int8)
-            #   TWO SEPARATE RACES. The x line and the e line each run their own, with their own
-            #   open/shut state: neither can shut the other. HIS 1118 asked whether they were
-            #   linked - they never were, but the reader's old parameter name said `e` and read as
-            #   though they might be.
-            for bit, line, ro in ((1, np.asarray(ln.line('ws%dx' % t), float), X_REOPEN),
-                                  (2, WSE.line(t), E_REOPEN)):
-                wins = np.asarray([b for b, _ in JIG.race_wins(line, race, sd, reopen=ro)], np.int64)
-                #   HIS 1117: the row a win lands in is ROW_S seconds wide, not a fixed 12 bars. At
-                #   ROW_S 30 a //12 here binned every cross at half its row index, so the whole page
-                #   lost them.
-                row = (wins - first[0]) // _rb
-                row = row[(wins >= first[0]) & (row < len(prt))]
-                c[row] |= bit
-            XC[name][sd] = c
+        with (QL.active(R_CFG) if q else contextlib.nullcontext()):
+            for sd in (-1, +1):
+                race = LE.race(t, sd)
+                c = np.zeros(len(prt), np.int8)
+                #   TWO SEPARATE RACES. The x line and the e line each run their own, with their own
+                #   open/shut state: neither can shut the other. HIS 1118 asked whether they were
+                #   linked - they never were, but the reader's old parameter name said `e` and read as
+                #   though they might be.
+                for bit, line, ro in ((1, np.asarray(ln.line('ws%dx' % t), float), X_REOPEN),
+                                      (2, WSE.line(t), E_REOPEN)):
+                    wins = np.asarray([b for b, _ in JIG.race_wins(line, race, sd, reopen=ro)], np.int64)
+                    #   HIS 1117: the row a win lands in is ROW_S seconds wide, not a fixed 12 bars. At
+                    #   ROW_S 30 a //12 here binned every cross at half its row index, so the whole page
+                    #   lost them.
+                    row = (wins - first[0]) // _rb
+                    row = row[(wins >= first[0]) & (row < len(prt))]
+                    c[row] |= bit
+                XC[name][sd] = c
     #   HIS 1113 *"flips the pivots directions"* and the +15 min button are SETS OF PIVOTS the page imports from
     #   sweep-pivots (v4_sweep_pivots.pivot_set) - HIS 1120 *"the +15 button is there to import a different set of
     #   pivots"*, the flip *"same treatment"*. The page only picks which set; each state is one set
@@ -1037,6 +1095,25 @@ def build():
                       % (off, fl, xre, len(tr), ln.U(tr[0][0]), ng, '' if ng == 1 else 's', time.time() - t1))
     assert all(np.array_equal(SIDES[(off, 1)], -SIDES[(off, 0)]) for off in OFFS), \
         'a flipped pseudo trade is not the as-found one on the same bars with the other target-side'
+    #   HIS 1127 the q columns: towards/away once per state on the q lines, on the same trades and knobs as that state's
+    #   own run - his answer *"As banked"* - inside the q context, so every line it reads at 25..30 and 55..60 minutes is
+    #   the quad line and every other line (the row rule's ws1..ws6) is the one the main run read. Then the page's reads
+    #   (the fence test, the "-" rule, the b9 value) find each q column's lines under its own name in LN
+    QST = {}
+    if Q_COLS:
+        with QL.active(R_CFG):
+            for off, fl, xre, _st in STATES:
+                assert not off, 'the q columns are built on the two trades, which have no +15 set'
+                t1 = time.time()
+                _tr = trades if (not fl and xre == 'winner') else TRS[(off, fl)]
+                _sq = TA.run(LNQ, _tr, FNC, (), FENCE_RESET_TO, xre, UNTAG, TALIFT)[0]
+                QST[(off, fl, xre)] = {n: _sq[QT[n]] for n in Q_COLS}
+                print('HIS 1127 q columns, flip %d: towards/away on %s, %.1f s'
+                      % (fl, ', '.join('%s (%d min)' % (n, QT[n]) for n in Q_COLS), time.time() - t1))
+        for k in ('EMR', 'CPR', 'EMM', 'CPM'):
+            for n in Q_COLS:
+                assert n not in LN[k]
+                LN[k][n] = LNQ[k][QT[n]]
     #   HIS 1121 B AS AN INVARIANT: from a carried trade's first printed bar to its OWN close, every towards/away state
     #   equals the as-found trade's - those are the rows both views share. A run that read past its bar breaks this.
     AFS = {(fl, xre): st_ for off, fl, xre, st_ in STATES if not off}
@@ -1061,12 +1138,12 @@ def build():
             _vb = np.zeros(ln.N, np.int8)
         else:
             _vb = leg_max_mage(SIDES[(0, fl)], np.arange(ln.N))[0]
-        MNR[(0, fl)] = [_vb[prt]]
+        MNR[(0, fl)] = [_vb[prt]] if MNR_TOPS else []   # HIS 1127: no legMage byte on fdm3-oracle
         for off in OFFS[1:]:
             _v = np.zeros(ln.N, np.int8)
             for o, sh, c, s in CARRY[(off, fl)]:
                 _v[sh:c] = _vb[o]
-            MNR[(off, fl)] = [_v[prt]]
+            MNR[(off, fl)] = [_v[prt]] if MNR_TOPS else []
     #   HIS 1124/1125 the VWAP columns, the same in every state. HIS 1125: anchored on the BANKED sweep-pivots
     VWC = []
     if VW_TFS:
@@ -1088,14 +1165,32 @@ def build():
     RLC = []                                     # HIS 1125 the r line, the same in every state
     if RL_BYTES:
         for name in LINES:
-            _rv = np.asarray(ifp_value(LN, int(name[2:])), float)[prt]
+            _rv = np.asarray(ifp_value(LN, COLT[name]), float)[prt]
             _ri = np.where(np.isfinite(_rv), np.round(_rv * 10.0), -32768)
             assert (np.abs(_ri[np.isfinite(_rv)]) < 32767).all(), 'an r value x 10 does not fit an int16'
             _ri = _ri.astype(np.int16)
             RLC += [(_ri & 0xFF).astype(np.uint8).view(np.int8), (_ri >> 8).astype(np.int8)]
         assert len(RLC) == RL_BYTES, (len(RLC), RL_BYTES)
+    DIVR = None                                  # HIS 1126 the DIV / PM line, per target-side, the same in every state
+    if DIV_BYTES:
+        import fdm3_div as DV
+        assert tuple(DV.TFS) == DIV_TFS, (DV.TFS, DIV_TFS)
+        assert R_USE is not None and ln.R_DIR == R_USE[0], 'the divergence read must be on the page\'s own r lines'
+        _dc = np.asarray(BT.prices()[0], float)
+        _dr = {t: np.asarray(ln.line('ws%dr' % t), float) for t in DIV_TFS}
+        DIVR, _anc, _res = DV.rows(int(first[0]), _rb, len(prt), _dr, _dc)
+        del DIV_NOTE[:]
+        DIV_NOTE.append('events: %d closed-prev ws1b crosses to ib (%d off the HIGH oob, %d off the LOW), each anchored on '
+                        'ws1r\'s same-side extreme since the 1-minute bar that closed oob'
+                        % (len(_anc), sum(a_[1] > 0 for a_ in _anc), sum(a_[1] < 0 for a_ in _anc)))
+        for t in DIV_TFS:
+            DIV_NOTE.append('ws%dr: short trade DIV %d PM %d, long trade DIV %d PM %d rows'
+                            % (t, int((DIVR[-1][t] == DV.DIV).sum()), int((DIVR[-1][t] == DV.PM).sum()),
+                               int((DIVR[1][t] == DV.DIV).sum()), int((DIVR[1][t] == DV.PM).sum())))
     mats = {}
     for off, fl, xre, ST in STATES:
+        if Q_COLS:                               # HIS 1127 each q column's state, under its own name
+            ST = dict(ST, **QST[(off, fl, xre)])
         side, mnr = SIDES[(off, fl)], MNR[(off, fl)]
         cols = list(base)
         live = side != 0
@@ -1111,7 +1206,7 @@ def build():
         #   lines, both -1 where no pseudo trade is open (no target-side, so nothing to count)
         CODE = {}
         for name in LINES:
-            t = int(name[2:]) if name.startswith('ws') else 0
+            t = COLT[name]
             if t not in ST:
                 cols.append(np.zeros(len(prt), np.int8))
                 continue
@@ -1167,7 +1262,7 @@ def build():
             xc = np.where(sp < 0, XC[name][-1], np.where(sp > 0, XC[name][+1], 0)).astype(np.int8)
             #   HIS 1110 *"when a TF flips from TO to AW"*: +4 on the row that reads AW where the row before read TO;
             #   that row only - *"the 'AW's in the following rows are treated normally"*
-            st = ST[int(name[2:])][prt]
+            st = ST[COLT[name]][prt]
             xc[1:] |= 4 * ((st[:-1] == TA.TO) & (st[1:] == TA.AW)).astype(np.int8)
             #   HIS 1113 *"in ws1 only, in the same format as any flip to AW(*), highlight the field when ws1 flips to
             #   TO(exf)"*, his answer *"any except TO(exf)"*: +8 on the ws1 row that reads TO(exf) where the row before
@@ -1179,17 +1274,9 @@ def build():
             if name in FLIP_TOINF_LINES:
                 cd = CODE[name] & 7
                 xc[1:] |= 16 * ((cd[:-1] == TO_EXF) & (cd[1:] == TO_INF)).astype(np.int8)
-            #   HIS 1121 the red suffix on a line leaving +4 or -4: +32, on ws2..ws15 since HIS 1122. pw is the band+1,
-            #   0 = no suffix
-            if IFP_RED4 and int(name[2:]) in RED4_TFS and not HTF:
-                pw = (CODE[name].astype(int) >> 3) & 15
-                pw = np.where((CODE[name] & 7) > 0, pw, 0)
-                top = len(IFP_LABELS)
-                red = (pw[:-1] > 0) & (pw[1:] > 0) & (((pw[:-1] == top) & (pw[1:] < top)) | ((pw[:-1] == 1) & (pw[1:] > 1)))
-                xc[1:] |= 32 * red.astype(np.int8)
-                IFP_REDN[0] += int(red.sum())
-            #   HIS 1124 fdm3-htf-oracle: the b9 colours against the row's target-side. bv is the b9 value, -4..+4
-            if IFP_RED4 and HTF:
+            #   HIS 1124 fdm3-htf-oracle: the b9 colours against the row's target-side. bv is the b9 value, -4..+4;
+            #   pw is the band+1, 0 = no suffix. HIS 1126 on fdm3-oracle too, on RED4_TFS (ws1..ws15)
+            if IFP_RED4 and COLT[name] in RED4_TFS:
                 pw = (CODE[name].astype(int) >> 3) & 15
                 pw = np.where((CODE[name] & 7) > 0, pw, 0)
                 bv = pw - (len(IFP_LABELS) + 1) // 2
@@ -1209,6 +1296,24 @@ def build():
             cols.append(np.sum([((ST[t][prt] == TA.TO) & exf_at(t)).astype(int) for t in tfs], 0))
         cols.extend(VWC)                         # HIS 1124/1125 the VWAP columns, the same in every state
         cols.extend(RLC)                         # HIS 1125 the r line per ws{TF} column, the same in every state
+        if DIV_BYTES:                            # HIS 1126 DIV / PM on the target-side: the short trade the LOW-side events
+            #   HIS 1126 the second trigger, *"ws1 flipping to AW"*, on THIS trade's towards/away run - so per state
+            _aw, _fr, _ab, _ar = DV.aw_rows(ST[1][prt], prt, sp, _dr, _dc, TA.TO, TA.AW)
+            assert np.array_equal(_fr, np.flatnonzero(((ST[1][prt][:-1] == TA.TO) & (ST[1][prt][1:] == TA.AW))
+                                                      & (sp[1:] != 0)) + 1), 'the AW trigger is not the page\'s +4 flip'
+            _n1 = 0
+            for t in DIV_TFS:
+                _b = np.where(sp < 0, DIVR[-1][t], np.where(sp > 0, DIVR[1][t], 0)).astype(np.int8)
+                _c = DV.combine(_b, _aw[t])
+                _n1 += int(((_b != 0) & (_aw[t] != 0)).sum())
+                cols.append(_c)
+                if not off:
+                    DIV_NOTE.append('flip %d ws%dr: %s trade %d AW flip anchors, DIV %d PM %d; with the ws1b events DIV %d '
+                                    'PM %d rows' % (fl, t, 'short' if fl == 0 else 'long', len(_fr),
+                                                    int((_aw[t] == DV.DIV).sum()), int((_aw[t] == DV.PM).sum()),
+                                                    int((_c == DV.DIV).sum()), int((_c == DV.PM).sum())))
+            if not off:
+                DIV_NOTE.append('flip %d: cells where both triggers print, DIV beats PM: %d' % (fl, _n1))
         cols.extend(UD)                          # HIS 1116 the up/dn pair per line, the same in every state
         cols.append((sl & 0xFF).astype(np.uint8).view(np.int8))     # HIS 1115 SL%, the same in every state
         cols.append((sl >> 8).astype(np.int8))
@@ -1289,7 +1394,8 @@ O_XC = O_TACNT + 2 * len(SUMS)                  # the cross code per line
 O_TOEXF = O_XC + len(LINES)                     # per sum, how many of its lines read TO(exf)
 O_VW = O_TOEXF + len(SUMS)                      # HIS 1124/1125 the VWAP block, VW_N bytes per TF (VW_LAY), none on fdm3-oracle
 O_RL = O_VW + VW_BYTES                          # HIS 1125 the r line, 2 bytes per line, none on fdm3-oracle
-O_UD = O_RL + RL_BYTES                          # HIS 1116 the up/dn pair per line
+O_DIV = O_RL + RL_BYTES                         # HIS 1126 the DIV / PM byte per ws1..ws6, none on fdm3-htf-oracle
+O_UD = O_DIV + DIV_BYTES                        # HIS 1116 the up/dn pair per line
 O_SL = O_UD + len(LINES)                        # HIS 1115 SL% x 100, an int16
 O_MNR = O_SL + 2                                # HIS 1119: one byte, the incoming leg's max Mage TF
 assert O_MNR + len(MNR_TOPS) + 1 == STRIDE, (O_MNR, STRIDE)
@@ -1299,7 +1405,7 @@ assert O_MNR + len(MNR_TOPS) + 1 == STRIDE, (O_MNR, STRIDE)
 #   the row matrices and the start-up counts and exits, so every array the start-up made goes back to the operating
 #   system with it. The child is a copy of this process, so it reads exactly what build() read here - every byte of
 #   every row is the same. MINE, structural: the fork, and a pipe rather than a file.
-_COUNTS = ('VW_NOTE', 'IFP_REDN', 'IFP_ORGN', 'IFP_BARE', 'IFP_INF', 'IFP_EXFN', 'SMALL_ROWS', 'CARRY_SHARED', 'CARRY_ROWS')
+_COUNTS = ('VW_NOTE', 'DIV_NOTE', 'IFP_REDN', 'IFP_ORGN', 'IFP_BARE', 'IFP_INF', 'IFP_EXFN', 'SMALL_ROWS', 'CARRY_SHARED', 'CARRY_ROWS')
 
 
 def build_in_child():
@@ -1532,12 +1638,12 @@ for i, ms in enumerate(OPEN):
 TAC = RP[:, O_TA:O_TA + len(LINES)]
 U = lambda ms: time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime(int(ms) // 1000))
 META = json.dumps({
-    'lines': LINES, 'mnr': MNR_LABELS[0], 'sums': [s for s, _ in SUMS], 'stride': STRIDE, 'rows': int(len(OPEN)), 't0': int(OPEN[0]), 'step': ROW_S * 1000,
+    'lines': LINES, 'mnr': MNR_LABELS[0] if MNR_LABELS else None, 'sums': [s for s, _ in SUMS], 'stride': STRIDE, 'rows': int(len(OPEN)), 't0': int(OPEN[0]), 'step': ROW_S * 1000,
     'days': DAYS, 'fence': FNC, 'abands': [b for b, _ in A_BANDS], 'flips': list(FLIPS),
     'mnrs': list(MNR_LABELS), 'mnrtops': list(MNR_TOPS),
     'shift': PIV_SHIFT, 'carry': 1, 'alock': list(A_LOCK), 'reset': FENCE_RESET_TO, 'rpred': RPRED_ON,
     'ifp': list(IFP_LABELS), 'ifpedges': list(IFP_EDGES), 'ifpdp': IFP_DP, 'ifpread': IFP_READ, 'ifpexf': int(IFP_EXF), 'untag': UNTAG, 'rcfg': R_CFG,
-    'red4': list(RED4_TFS),                     # HIS 1122 the lines the red suffix reads
+    'red4': list(RED4_TFS),                     # the lines the b9 colours read, HIS 1126 ws1..ws15 on fdm3-oracle
     #   HIS 1124 fdm3-htf-oracle: which page this is. htf 1 = no SL%, no legMage, no sums, no A buttons; the cross code's
     #   +64 is the orange b9 colour and +8 / +16 mark every column
     'page': PAGE_MODE, 'htf': int(HTF), 'title': 'fdm3-htf-oracle' if HTF else 'fdm3-oracle',
@@ -1559,7 +1665,8 @@ META = json.dumps({
     'xreopen': X_REOPEN, 'ereopen': E_REOPEN, 'xres': list(XRES), 'pivots': PIVOTS,
     #   HIS 1116: where the up/dn block starts, so a reader is told rather than re-deriving the layout
     'updn': O_UD,
-    'vw': O_VW, 'vwtfs': list(VW_TFS), 'vwlay': VW_LAY, 'vwn': VW_N,     # HIS 1124/1125 where the VWAP block starts, its TFs, its layout
+    'vw': O_VW, 'vwtfs': list(VW_TFS), 'vwlay': VW_LAY, 'vwn': VW_N,
+    'div': O_DIV if DIV_BYTES else None, 'divtfs': list(DIV_TFS),   # HIS 1126 the DIV / PM byte per ws1..ws6     # HIS 1124/1125 where the VWAP block starts, its TFs, its layout
     'vwcell': 'wick' if VW_SWAP else 'wick_own',
     'rl': O_RL if RL_BYTES else None})          # HIS 1125 where the r line starts; None = no r line   # HIS 1125 the 1m-wick cells, l rows swapped or not; none = older
 
@@ -1666,6 +1773,14 @@ body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.4 system-ui,-appl
 .tog:hover{border-color:var(--sel)}
 .tog.on{background:var(--sel);border-color:var(--sel);color:var(--bg);font-weight:600}
 .tog:disabled{cursor:default;opacity:.7}   /* HIS 1117: a banked A button shows its position, no click */
+/*   HIS 1127 *"in the empty space to the right of the calendars, add 3 buttons to the empty space in the bottom right"*,
+     his drawing oracle_skip_buttons.png: UP 2hr over DN 2hr, MID DAY on their right at the height of both. Pushed to the
+     strip's right end and its bottom. MINE: the sizes - the page's own 26 px button, 6 px gaps, 76 px and 52 px wide   */
+.skip{margin-left:auto;align-self:flex-end;display:grid;grid-template-columns:76px 52px;grid-template-rows:26px 26px;gap:6px}
+.skip .tog{align-self:stretch;padding:0}
+.skip #up2{grid-row:1;grid-column:1}
+.skip #dn2{grid-row:2;grid-column:1}
+.skip #mid{grid-row:1 / span 2;grid-column:2;height:auto;white-space:normal;line-height:1.25}
 .box{flex:1 1 0;min-height:320px;border:1px solid var(--line);border-radius:6px;overflow-y:auto;overflow-x:hidden;position:relative;overflow-anchor:none}
 .inner{min-width:0}
 .hd,.row{display:grid;grid-template-columns:var(--gt);height:24px;align-items:center}
@@ -1687,7 +1802,14 @@ body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.4 system-ui,-appl
 .rl4 .row{height:66px}
 .rl4 .row div{height:65px}
 .rl4 .row .t{line-height:65px}
+/*   HIS 1127 fdm3-oracle: the r line beside the DIV / PM line - five 16 px lines, 82 px rows (MINE, the 1125 rule)   */
+.rl5 .row{height:82px}
+.rl5 .row div{height:81px}
+.rl5 .row .t{line-height:81px}
 .row div span.rv{font-weight:400;color:var(--mut)}   /* HIS 1125 *"colour the line values grey"* */
+/*   HIS 1126 the DIV / PM line: *"the font size will match the "top row: ... cache: 60" text"* - 11px; colour 3ad9f1 until
+     his *"change the blue font to a bright neon green"* - #39ff14, MY pick of neon green   */
+.row div span.dv{font-weight:400;font-size:11px;color:#39ff14}
 /*   HIS 1125 *"resting colour: current (grey) / hi/lo u > 0: green / hi/lo l < 0: red / hi/lo v crossing under or over 0:
      colour the "lo/hi v:value" white"* - the whole line takes the colour; white is the page's flip white   */
 .row div span.vp.vg{color:var(--grn)}
@@ -1733,10 +1855,13 @@ body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.4 system-ui,-appl
 <div class="btns"><div class="btnrow" id="btnrow"></div>
 <table class="info" id="info"><tr><td><span id="top">top row: -</span> <span id="held">cache: -</span>
 <span id="err"></span></td></tr>
-<tr><td id="what">fdm3-oracle - SL%, r-pred ws1 to ws15, M-no-rev, plus the ws16-22 and ws23-30 sums, emerging, on closed-prev ws1 bars, with towards/away</td></tr></table>
-</div></div>
+<tr><td id="what">fdm3-oracle - SL%, g15, g30, ws1 to ws15 and the ws16-22 sum, on 30 s rows, with towards/away, b9 and the r line</td></tr></table>
+</div>
+<div class="skip" id="skip"><button class="tog" id="up2">UP 2hr</button><button class="tog" id="mid">MID<br>DAY</button><button class="tog" id="dn2">DN 2hr</button></div>
+</div>
 </div><script>
 let VDIFF = false, VSZ = 38;   // set from the meta before the rows are built (HIS 1126)
+let DIVJ = [];                  // HIS 1126 per line, its DIV / PM byte in the row, -1 none
 let RH = 50;            // row height, px - three lines: the number, TO / AW, then the crosses (HIS 1110)
 const VWW = 104;        // px, 'ws5 vw pct' - its widest line, "lo u: -10.00" at 13px is 86 px; MINE
 const VDW = 150;        // px, 'ws5 vw diff' - three fixed 46 px columns; only a page built before HIS 1126 *"drop the ws5 vw diff column"*
@@ -1821,6 +1946,9 @@ function ensurePool(n) {
       if (c) { d.xc = document.createElement('b'); d.xc.className = 'x'; d.append(d.xc); }   // HIS 1110 cross row, every cell
       //   HIS 1125 the r line, then *"print the line values above the TO/AW(*)b9 line, and colour the line values grey"*
       if (c && c <= NL && meta.rl != null) { d.rv = document.createElement('span'); d.rv.className = 'rv'; d.insertBefore(d.rv, d.ta); }
+      //   HIS 1126 *"add a row between up|dn and AW/TO for the output"*: DIV / PM on ws1..ws6, blank on the other lines
+      //   HIS 1127 with the r line too: up|dn, DIV / PM, r, TO/AW - the r line stays directly above TO/AW, as on 8796
+      if (c && c <= NL && meta.div != null) { d.dv = document.createElement('span'); d.dv.className = 'dv'; d.insertBefore(d.dv, d.rv || d.ta); }
       cells.push(d);
     }
     const vws = [];                     // HIS 1125 per TF: the pct cell (3 lines), and the diff cell on a page built before HIS 1126
@@ -1889,6 +2017,10 @@ function draw() {
       d.style.background = '';   // the pool reuses cells, so clear the last row's paint
       if (d.rv) d.rv.textContent = !blk ? NB : (rb => rb === -32768 ? NB : (rb / 10).toFixed(1))(   // HIS 1125 r, 1 dp
           (blk[o + meta.rl + 2 * c + 1] << 8) | (blk[o + meta.rl + 2 * c] & 255));
+      if (d.dv) {                       // HIS 1126 DIV / PM, the row's trade picking the test: 1 DIV, 2 PM, 0 blank
+        const dj = DIVJ[c], dvb = blk && dj >= 0 ? blk[o + meta.div + dj] : 0;
+        d.dv.textContent = dvb === 1 ? 'DIV' : dvb === 2 ? 'PM' : NB;
+      }
       if (!blk) { d.n.textContent = '·'; d.ta.textContent = NB; d.xc.textContent = NB; d.className = 'w' + sx; continue; }
       if (c < NL) {                     // a wsf line
         //   HIS 1116: the top row prints the UP/DN pair. HIS 1117: its look-back is 180 s and 120 s,
@@ -1923,9 +2055,8 @@ function draw() {
              ? meta.ifp[pw - 1] : '';   // HIS 1109 (inf) / (exf)
         //   HIS 1110: crossovers on a LOW target-side, crossunders on HIGH; X and E on one ws1 bar join, 4 spaces apart
         const xc = blk[o + NL + 2 * (NC - NL) + c];
-        //   HIS 1121 on 8793: +32 = a ws2..ws15 line (HIS 1122, ws8..ws15 at 1121) leaving +4 or -4 - the suffix, sign and digit, in red; the tag keeps
-        //   its white or grey
-        //   HIS 1124 fdm3-htf-oracle: +64 = the orange b9 colour, a move against the target-side off 3, 2 or 1
+        //   HIS 1124 the b9 colours: +32 = red, a move against the target-side off 4; +64 = orange, off 3, 2 or 1 - the
+        //   suffix, sign and digit; the tag keeps its white or grey. HIS 1126 on fdm3-oracle's ws1..ws15 too
         const bc = sf ? (xc & 32 ? 'r4' : xc & 64 ? 'o4' : '') : '';
         d.ta.textContent = (meta.tacodes[tc] || NB) + (bc ? '' : sf);
         if (bc) { const r = document.createElement('span'); r.className = bc; r.textContent = sf; d.ta.appendChild(r); }
@@ -2053,7 +2184,7 @@ async function init() {
   const hd = document.getElementById('hd');
   //   HIS 1124 fdm3-htf-oracle: *"replace all columns except `ws1 time`"* - the time, then his 16 columns
   if (meta.title) { document.title = meta.title; document.getElementById('what').textContent = meta.htf
-    ? 'fdm3-htf-oracle - ws20 to ws30, ws45, ws60, ws90, ws120, ws240 on 1-minute rows, with towards/away and b9'
+    ? 'fdm3-htf-oracle - ws20 to ws30, ws45, ws60, ws90, ws120, ws240, qws120, qws240 on 1-minute rows, with towards/away and b9'
     : document.getElementById('what').textContent; }
   const NV = (meta.vwtfs || []).length;   // HIS 1124/1125 the VWAP columns, far right
   VDIFF = !!(meta.vwlay && meta.vwlay.raw != null);   // HIS 1126 the diff column is dropped; a page built before it still has one
@@ -2062,8 +2193,13 @@ async function init() {
                          : ['ws1 time (UTC)', 'SL%'].concat(meta.lines, meta.mnrs, meta.sums);
   for (const h of heads) { const d = document.createElement('div'); d.textContent = h; hd.appendChild(d); }
   if (NV) hd.children[1 + NL].className = 'sx';
-  if (!meta.htf) { hd.children[NL + 2].className = 'sx'; hd.children[NL + 3].className = 'sx'; }
-  if (meta.rl != null) { RH = 66; document.body.classList.add('rl4'); }   // HIS 1125 the r line, *"Taller rows"*
+  if (!meta.htf) {                    // the left border on the first legMage column and the first sum - HIS 1127 either may be gone
+    if (meta.mnrs.length) hd.children[NL + 2].className = 'sx';
+    if (meta.sums.length) hd.children[NL + 2 + meta.mnrs.length].className = 'sx';
+  }
+  if (meta.rl != null || meta.div != null) { RH = 66; document.body.classList.add('rl4'); }
+  if (meta.rl != null && meta.div != null) { RH = 82; document.body.classList.add('rl5'); }   // HIS 1127 five lines: up|dn, DIV / PM, r, TO/AW, cross   // HIS 1125 the r line, *"Taller rows"*; HIS 1126 DIV / PM
+  DIVJ = meta.lines.map(n => /^ws[0-9]+$/.test(String(n)) ? (meta.divtfs || []).indexOf(+String(n).slice(2)) : -1);   // per line, its DIV / PM byte, -1 none (HIS 1127 g15 / g30 have none)
   body.style.height = (meta.rows * RH) + 'px';
   //   HIS 1111: no sideways bar. The lines stay CW; the time column takes what is left, then M-no-rev and the
   //   sums give way together
@@ -2074,8 +2210,10 @@ async function init() {
   const tw = meta.htf ? TW + NL * CW + NV * (VWW + (VDIFF ? VDW : 0)) : TW + SLW + NC * CW + meta.mnrs.length * MNRW;
   inner.style.setProperty('--gt', meta.htf ? 'minmax(' + TMIN + 'px,1fr) repeat(' + NL + ',' + CW + 'px)'
                           + (NV ? ' repeat(' + NV + ',' + VWW + 'px' + (VDIFF ? ' ' + VDW + 'px' : '') + ')' : '')
-    : 'minmax(' + TMIN + 'px,1fr) ' + SLW + 'px repeat(' + NL + ',' + CW + 'px) repeat(' +
-      meta.mnrs.length + ',' + MNRW + 'px) repeat(' + (NC - NL) + ',minmax(' + SMIN + 'px,' + CW + 'px))');
+    : 'minmax(' + TMIN + 'px,1fr) ' + SLW + 'px repeat(' + NL + ',' + CW + 'px)'
+      //   HIS 1127 legMage dropped: repeat(0, ...) is not valid CSS and voids the whole template, so an empty group is left out
+      + (meta.mnrs.length ? ' repeat(' + meta.mnrs.length + ',' + MNRW + 'px)' : '')
+      + (NC - NL ? ' repeat(' + (NC - NL) + ',minmax(' + SMIN + 'px,' + CW + 'px))' : ''));
   //   after the body's height, so the vertical scrollbar is in the box's width
   document.querySelector('.wrap').style.maxWidth = (tw + box.offsetWidth - box.clientWidth + 32) + 'px';
   buildCal();
@@ -2154,7 +2292,8 @@ async function init() {
   //   8793 and 8794 keep his 1118 width alone. MINE: the 10 px step
   if (meta.htf) fitDeep = () => {
     const info = document.getElementById('info'), cal = document.getElementById('cal');
-    const room = cal.parentElement.clientWidth - cal.offsetWidth - 18;   // 18 px, the strip's own gap
+    const sk = document.getElementById('skip');   // HIS 1127 the jump buttons keep their place at the right end
+    const room = cal.parentElement.clientWidth - cal.offsetWidth - 18 - (sk ? sk.offsetWidth + 18 : 0);   // 18 px, the strip's own gap
     let x = info.offsetWidth;
     while (info.getBoundingClientRect().bottom > cal.getBoundingClientRect().bottom + 0.5 && x + 10 <= room) {
       x += 10; info.style.width = x + 'px';
@@ -2167,6 +2306,26 @@ async function init() {
   };
   fitInfo();
   window.addEventListener('resize', fitInfo);
+  //   HIS 1127 *"3 buttons ... that move the view back and forward in jumps.   2 hours up, 2 hours down, and midday of the
+  //   current day"*. The top row - the one the "top row:" text names - moves 2 hours earlier (UP 2hr) or later (DN 2hr):
+  //   2 h over the row step, 240 rows on the 30 s page and 120 on the 1-minute page. MID DAY puts 12:00:00 of the top
+  //   row's own day at the top. MINE: the day and the hour on the page's own UTC clock; the target row goes to the top,
+  //   as a calendar day's first row does; at the tape's two ends the view stops where the scroll stops
+  const topRow = () => Math.max(0, Math.floor(box.scrollTop / RH));
+  const HR2 = Math.round(2 * 3600000 / meta.step);
+  const JUMPS = {
+    up2: [() => topRow() - HR2, 'the top row 2 hours earlier'],
+    dn2: [() => topRow() + HR2, 'the top row 2 hours later'],
+    mid: [() => { const t = meta.t0 + topRow() * meta.step;
+                  return Math.round((Math.floor(t / 86400000) * 86400000 + 43200000 - meta.t0) / meta.step); },
+          "12:00:00 UTC of the top row's day at the top"],
+  };
+  for (const [id, [to, what]] of Object.entries(JUMPS)) {
+    const b = document.getElementById(id), row = () => Math.min(meta.rows - 1, Math.max(0, to()));
+    b.title = what;
+    b.onmouseenter = () => { const b0 = Math.floor(row() / BLOCK); fetchBlock(b0); fetchBlock(b0 + 1); fetchBlock(b0 + 2); };
+    b.onclick = () => { dir = 1; box.scrollTop = row() * RH; lastTop = box.scrollTop; draw(); };
+  }
   box.addEventListener('scroll', schedule, {passive: true});
   body.addEventListener('click', e => {           // HIS 1110: *"make a row highlighted if I click on that row"*
     const el = e.target.closest('.row'), p = el && pool.find(q => q.el === el);
@@ -2206,20 +2365,20 @@ if __name__ == '__main__':
         _on = int((_xc[:, _js] & _bit).astype(bool).sum())
         print('%s %s: %d, other columns marked %d' % ('every column' if len(_lines) > 1 else _lines[0], _what, _on,
                                                        int((_xc & _bit).astype(bool).sum()) - _on))
-    if HTF:                                      # HIS 1124 the b9 colours against the target-side
+    if IFP_RED4:                                 # HIS 1124 the b9 colours against the target-side, HIS 1126 on 8793 too
         print('HIS 1124 b9 colours on %s, against the target-side: short trade red %d, orange %d; every state red %d, '
-              'orange %d' % (', '.join(LINES), int((_xc & 32).astype(bool).sum()), int((_xc & 64).astype(bool).sum()),
-                             IFP_REDN[0], IFP_ORGN[0]))
+              'orange %d' % (', '.join({v: k for k, v in COLT.items()}.get(t, str(t)) for t in RED4_TFS), int((_xc & 32).astype(bool).sum()),
+                             int((_xc & 64).astype(bool).sum()), IFP_REDN[0], IFP_ORGN[0]))
+    if HTF:
         print('HIS 1124 fdm3-htf-oracle lines: %s %s; towards/away scenario 1 on %d TFs, a state on %s'
               % ('BUILT into' if HTF_USE[2] else 'read from', HTF_USE[0], len(TA_TFS), ', '.join(LINES)))
+        if Q_COLS:
+            print('HIS 1127 q lines: %s %s; %s' % ('BUILT into' if Q_USE[2] else 'read from', Q_USE[0],
+                  '; '.join('%s %s' % (k, v['quad']) for k, v in Q_USE[1]['specs'].items())))
         for _n in VW_NOTE:
             print('HIS 1124/1125 VWAP %s' % _n)
-    if not HTF:                                  # fdm3-oracle's own red rule
-      print('HIS 1121 red suffix on ws%d..ws%d leaving +4 or -4: %s' % (RED4_TFS[0], RED4_TFS[-1],
-        'ON, pivots as found %d cells (%s), every state %d' % (
-            int((_xc & 32).astype(bool).sum()),
-            ', '.join('%s %d' % (n, int((_xc[:, j] & 32).astype(bool).sum())) for j, n in enumerate(LINES)
-                      if (_xc[:, j] & 32).any()), IFP_REDN[0]) if IFP_RED4 else 'off, no +4 or -4 on this page'))
+    for _n in DIV_NOTE:
+        print('HIS 1126 DIV / PM %s' % _n)
     #   HIS 1117: with r-pred off there is no r-pred byte in the row, so the 1110 count of its
     #   -1/+1 cells on an AW line cannot be taken from the page any more. The 1109 control above
     #   still checks the producer on its own minute grid.
@@ -2242,7 +2401,7 @@ if __name__ == '__main__':
           % (len(LINES), MAGE50_PCT, int((_m50 == 1).sum()), int((_m50 == 2).sum()), int((_m50 == 0).sum()),
              _m50.size, LINES[_thin], int((_m50[:, _thin] > 0).sum()), len(_m50)))
     print('pivots: %s' % PIVOTS)
-    _lrg = (RP[:, O_MNR].astype(int) & SMALL_LRG) > 0
+    _lrg = (RP[:, O_MNR].astype(int) & SMALL_LRG) > 0 if MNR_TOPS else np.zeros(len(RP), bool)   # HIS 1127 no legMage byte
     print('fdm3-small-trade (max %d highband lines in TO(exf)): pivots as found, rows in a trade %d, lrg %d; '
           'every state, rows in a trade %d, lrg %d'
           % (SMALL_MAX, int((RP[:, STRIDE - 1] != 0).sum()), int(_lrg.sum()), SMALL_ROWS[0], SMALL_ROWS[1]))

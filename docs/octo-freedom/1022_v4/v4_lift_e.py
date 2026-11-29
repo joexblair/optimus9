@@ -121,8 +121,9 @@ def _build(tf):
         r = np.asarray(ln.line('ws%dr' % tf), float)
         m = np.asarray(ln.line('ws%dMage' % tf), float)
         cp = LIFT_E_RACE_READ == 'closed_prev'
-        line_of = {'Mage': np.asarray(CP.series(m, tf * 60), float) if cp else m,
-                   'r': np.asarray(CP.series(r, tf * 60), float) if cp else r}
+        #   HIS 1127 ln.tf_seconds: tf x 60 for every ws{tf}, the seconds themselves for g15 (-15) and g30 (-30)
+        line_of = {'Mage': np.asarray(CP.series(m, ln.tf_seconds(tf)), float) if cp else m,
+                   'r': np.asarray(CP.series(r, ln.tf_seconds(tf)), float) if cp else r}
         _EP[tf] = {'e': e, 'line_of': line_of, 'oob': (float(K.OOB_LO), float(K.OOB_HI)),
                    'step': LIFT_E_STEP, 'min_less': LIFT_E_MIN_LESS}
     return _EP[tf]

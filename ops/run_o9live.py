@@ -5,6 +5,10 @@ import os
 os.environ.update({k: "1" for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS")})
 import sys
 sys.path.insert(0, "/home/joe/thecodes")
+# HIS 1127: o9-live is DISABLED-UNTIL-BUILT - *"ensure that o9-live can't start until we have a reliable read of any macro
+# impacts"*. First, before the launcher opens its own connections or builds anything. docs/o9-live/o9live_macro_impacts_spec.md
+from optimus9.live.macro_gate import require_macro_read
+require_macro_read()
 from optimus9.config import get_db_config
 from optimus9 import DatabaseManager
 import bias_machine as bm
