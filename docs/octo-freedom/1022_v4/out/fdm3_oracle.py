@@ -205,7 +205,7 @@ HIS 1129 *"replace the 'up|dn' line in both oracle and htf-oracle with a new mec
 high extremum before the row, on a SHORT trade the low (0 dp), then his *"replace velocity with raw minutes"*: the minutes
 from its row to this row - his example ws10 at 2026-09-03 07:43:00 on the LONG trade, 81.7 at 06:47:00, prints 82|56.
 The walk is docs/fdm3/fdm3_extremum.py, the tags' one home (*"keep the tags out of the line cache"*): 50 the pivot, a
-cross holds EXT_HOLD 10 rows, a 50.0 row keeps the last side, the printed 1-dp r line. The Mage's side-of-50 paint stays
+cross holds 10 rows (removed at his 1202, below), a 50.0 row keeps the last side, the printed 1-dp r line. The Mage's side-of-50 paint stays
 in the same byte the up/dn pair used.
 
 HIS 1201 *"oracle and htf-oracle update"*, three parts:
@@ -219,8 +219,8 @@ HIS 1201 *"oracle and htf-oracle update"*, three parts:
   oracle, but it will not print a ws1 column"*). docs/fdm3/fdm3_last_good_r.py, 6 bytes per line after the extremum block.
   Then *"navy is too dark. try a sky blue color"* (#87ceeb) and *"swap the lines: sameside will be the bottom line,
   counter on the top line"*.
-- the top line resets when ws{TF}Mage crosses 50, not ws{TF}r - the Mage that paints the cell, with the 10-row hold.
-  docs/fdm3/fdm3_extremum.py.
+- the top line resets when ws{TF}Mage crosses 50, not ws{TF}r - the Mage that paints the cell, with the 10-row hold
+  (until his 1202, below). docs/fdm3/fdm3_extremum.py.
 Both pages' rows hold six 16 px lines (98 px) for the two fdm3-last-good-r lines.
 
 HIS 1202, the two pages as one view (page script, plus /goto on the server):
@@ -235,6 +235,13 @@ HIS 1202, the two pages as one view (page script, plus /goto on the server):
   GET /goto; both pages ask /goto once a second. Ports paired in the page script: 8793 -> 8796, 8797 -> 8798.
 BANKED 2026-12-02, his *"bank it and make this the machine"*: 8793 and 8796 serve this build as the machine.
 Every rule and knob of the 1129 / 1201 / 1202 lines and buttons: docs/fdm3/1202_oracle_pair.md.
+
+HIS 1202, after the ws90 top line at 2026-09-03 04:12 (88|9111): *"instead of per-TF, now all lines >=15 will reset when
+ws15Mage crosses 50 (same logic, different trigger)"* and *"remove the 10 row dwell"*, his answer *"Every line"*. The top
+line of a line of 15 minutes or more (every fdm3-htf-oracle column, ws15 on fdm3-oracle) takes its stretches from ws15's
+cell Mage, the emerging ws15Mage at the row's print bar; g15, g30 and ws1 .. ws14 keep their own. On every line a cross
+of 50 starts the new high or low on its first row. The cells' green / red paint stays each line's own Mage (HIS 1118).
+docs/fdm3/fdm3_extremum.py (RESET_TF, reset_tf, walk).
 
 usage: fdm3_oracle.py [port]   then open http://127.0.0.1:<port>
 """
@@ -617,9 +624,8 @@ UNTAG = 50.0 if int(_FKS.UNTAG50) else None
 #   (tolerance, hold) every towards/away run here uses. None is v4's banked pair. Nothing else on the page reads
 #   lift-off: m_no_rev is not called since his 1119 legMage took its slot.
 TALIFT = _FKS.TA_LIFT
-#   HIS 1129 the extremum row: the walk's one home, and *"a static 10 for now"* rows a cross of 50 holds
+#   HIS 1129 the extremum row: the walk's one home (HIS 1202 no hold; lines of 15 minutes and up on ws15Mage)
 import fdm3_extremum as EV  # noqa: E402 - docs/fdm3, on the path since the shim import
-EXT_HOLD = int(_FKS.EXT_HOLD)
 #   HIS 1201 `fdm3-last-good-r`: its one home - the ws1 AW(exf) captures, when they join, the values
 import fdm3_last_good_r as LG  # noqa: E402 - docs/fdm3, on the path since the shim import
 assert LG_BYTES == 2 * LG.SLOTS * len(LINES)
@@ -1029,6 +1035,16 @@ def build():
         #   the paint and the walk read one Mage: over 50 green / +1, under 50 red / -1, the rest neither
         assert np.array_equal(UD[-1] == 16, MGS[name] == 1) and np.array_equal(UD[-1] == 32, MGS[name] == -1), name
     assert len(UD) == len(LINES) and all(set(np.unique(c).tolist()) <= {0, 16, 32} for c in UD)
+    #   HIS 1202 *"instead of per-TF, now all lines >=15 will reset when ws15Mage crosses 50 (same logic, different
+    #   trigger)"*: the side the top line's walk reads - ws15's cell Mage (the same emerging read) on a line of 15 minutes
+    #   or more, its own on a shorter one. A q column's TF is the minutes its lines run at (30 / 60); g15 / g30 are seconds
+    EVS = {}
+    _ms = EV.mage_side(np.asarray(ln.line('ws%dMage' % EV.RESET_TF), float)[prt])
+    for name in LINES:
+        _tm = float(QT[name]) if name in Q_COLS else ln.tf_seconds(COLT[name]) / 60.0
+        EVS[name] = _ms if EV.reset_tf(_tm) is not None else MGS[name]
+        if name == 'ws%d' % EV.RESET_TF:
+            assert np.array_equal(MGS[name], _ms), 'ws15\'s own cell Mage is the ws15Mage read'
     #   the 23/77 run with A ws1-ws6 on and the 33/67 reset: the first page state
     if PIVOTS == 'pooled':
         #   HIS 1119, after the probe scored ws2Mage trades against this page's cells: the
@@ -1208,8 +1224,9 @@ def build():
         assert len(RLC) == RL_BYTES, (len(RLC), RL_BYTES)
     #   HIS 1129 the extremum walk, once per line - the tags do not read the trade, only the label picks a side
     assert set(R10) == set(LINES), 'the extremum reads the printed r line, so every line needs one'
-    #   HIS 1201 *"now, it will reset when ws{TF}Mage crosses 50"*, his answer *"Cell Mage, 10-row hold"*
-    EVT = {name: EV.walk(R10[name], MGS[name], EXT_HOLD) for name in LINES}
+    #   HIS 1201 *"now, it will reset when ws{TF}Mage crosses 50"*; HIS 1202 ws15Mage on the lines of 15 minutes and up,
+    #   and *"remove the 10 row dwell"*
+    EVT = {name: EV.walk(R10[name], EVS[name]) for name in LINES}
     #   HIS 1201 `fdm3-last-good-r`, the second idea: the ws1 data on ORACLE'S 30 s rows on both pages - his *"htf-oracle
     #   will calculate the same ws1 data as oracle, but it will not print a ws1 column"*. Per state, the ws1 cell's AW(exf)
     #   on that state's trade (the code the oracle cell prints, TA.AW + 2), and the printed ws1r (the grey r line). On
@@ -1764,7 +1781,7 @@ META = json.dumps({
     'xreopen': X_REOPEN, 'ereopen': E_REOPEN, 'xres': list(XRES), 'pivots': PIVOTS,
     #   HIS 1116: where the up/dn block starts, so a reader is told rather than re-deriving the layout
     'updn': O_UD,
-    'ev': O_EV, 'evhold': EXT_HOLD,             # HIS 1129 the extremum block, and the rows a 50 cross holds
+    'ev': O_EV, 'evreset': EV.RESET_TF,         # HIS 1129 the extremum block; HIS 1202 lines of this TF and up reset on its Mage
     'evside': 'Mage',                           # HIS 1201 the top line's 50 is the cell Mage's, not the r line's
     'lg': O_LG, 'lgslots': LG.SLOTS,            # HIS 1201 the fdm3-last-good-r block, 2 x lgslots bytes per line
     'vw': O_VW, 'vwtfs': list(VW_TFS), 'vwlay': VW_LAY, 'vwn': VW_N,
@@ -2571,10 +2588,20 @@ async function init() {
   if (!meta.htf && meta.div != null && meta.lgslots != null) {
     document.getElementById('skip').classList.add('d3');
     const fol = PEER ? ' - htf-oracle ' + PEER + ' follows' : '';
-    d3n.title = 'the next row where 3 or more of ws1..ws6 print D, to the bottom, highlighted' + fol;
-    d3p.title = 'the previous row where 3 or more of ws1..ws6 print D, to the bottom, highlighted' + fol;
+    d3n.title = 'the next row where 3 or more of ws1..ws6 print D, to the bottom, highlighted' + fol + ' (alt-n)';
+    d3p.title = 'the previous row where 3 or more of ws1..ws6 print D, to the bottom, highlighted' + fol + ' (alt-p)';
     d3n.onclick = () => seek(1);
     d3p.onclick = () => seek(-1);
+    //   HIS 1202 *"can you assign alt-p and alt-n to the PREV and NEXT buttons?"* - alt-p presses PREV >=3 DIV, alt-n
+    //   presses NEXT >=3 DIV. MINE: read by key position (KeyP, KeyN), so a layout that types a character on alt-n
+    //   still presses it; a key while a search runs does nothing, as a click on the disabled button; the hint in the titles
+    document.addEventListener('keydown', e => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const b = e.code === 'KeyN' ? d3n : e.code === 'KeyP' ? d3p : null;
+      if (!b) return;
+      e.preventDefault();
+      b.click();
+    });
   }
   //   HIS 1202 the htf page follows the oracle page's DIV buttons: a NEW time at /goto puts the row whose minute holds it
   //   at the bottom (his "for both 8797 and 8798"), highlighted. The first answer only sets what is old, so a reload

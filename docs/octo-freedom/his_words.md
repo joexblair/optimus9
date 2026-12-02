@@ -2904,3 +2904,8 @@ aa18b1bd95c0  both oracle and htf-oracle will use this mech. htf-oracle will cal
 6970e11ba062  optimisation for the realtime walk: tag each line with its latest min and max extrema, using 50 as the pivot. eg, if a line is printing under 50 then store the minimum value for that line
 253b331202c3  currently, the top line (latest-extreme/time) resets the "latest-extreme" when ws{TF}r crosses 50. now, it will reset when ws{TF}Mage crosses 50
 206cb4a97689  tag each line with its latest min and max extrema, using 50 as the pivot
+f6ad5f24f3e5  I see now. instead of per-TF, now all lines >=15 will reset when ws15Mage crosses 50 (same logic, different trigger). remove the 10 row dwell
+acbfda6739d7  instead of per-TF, now all lines >=15 will reset when ws15Mage crosses 50 (same logic, different trigger)
+b5b920623bb2  remove the 10 row dwell
+5c472d3da335  Every line
+51029c7dc264  can you assign alt-p and alt-n to the PREV and NEXT buttons?

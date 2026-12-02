@@ -275,15 +275,6 @@ LTF_5AW_6X_MIN_AW_FLIPS = _knob('LTF_5AW_6X_MIN_AW_FLIPS', 5, int)
 AWS4_MAXTF = _knob('AWS4_MAXTF', 6, int)
 AWS4_ROWS = _knob('AWS4_ROWS', 4, int)
 
-#   ── the high / low extremum and the minutes since it (replaces up|dn, HIS 1129) ──────────────────────
-#   HIS 1129 *"tag each line with its latest min and max extrema, using 50 as the pivot"*, his answer on the one-row
-#   pokes over 50: *"hold 10 rows.  this might not scale when we consider a ws60 cell, so there needs to be a way to
-#   handle the HTF cases.  let's use a static 10 for now and review before building further"*. PAGE ROWS a cross of 50
-#   must hold before it starts a new high or low: 300 s on fdm3-oracle's 30 s rows, 600 s on fdm3-htf-oracle's 60 s.
-#   One home of the walk: docs/fdm3/fdm3_extremum.py. The name is mine.
-#   HIS 1201 *"now, it will reset when ws{TF}Mage crosses 50"*, his answer *"Cell Mage, 10-row hold"*: the 50 cross the
-#   hold counts is now the cell Mage's (the emerging ws{TF}Mage that paints the cell), not the r line's.
-EXT_HOLD = _knob('EXT_HOLD', 10, int)
 
 RULED = {
     'MOM_FNC': (23.0, 'his 1115 fence, kept inside fdm3 - v4_knobs FDM_FNC_2080 stays 20.0'),
@@ -315,9 +306,6 @@ RULED = {
     'EXF_SUFFIX': (1, 'his 1121 suffix on TO(exf), AW(exf) and -(exf), BANKED 1121 with 8793'),
     'RED4_LINES': ('1-15', 'the lines the b9 colours read on fdm3-oracle - his 1126 ws1-ws15, the b9 rule replacing '
                            'the 1122 red (ws2-ws15, either direction off +/-4). 8-15 (his 1121 highband) is off-ruled'),
-    'EXT_HOLD': (10, 'his 1129 "a static 10 for now" - rows a cross of 50 holds before a new high / low; to review '
-                     'for the HTF cells before building further. His 1201 "Cell Mage, 10-row hold": the cross is the '
-                     'cell Mage\'s, not the r line\'s'),
     'UNTAG50': (1, 'his 1120 "-" on the counter side of 50, BANKED 1121 with 8793'),
     'TA_LIFT': ('v4', 'his 1120 "hold 1, tolerance 0.67" for towards/away only, built on 8791 as an off-ruled '
                       'page; v4\'s banked pair on the bank until he banks it'),

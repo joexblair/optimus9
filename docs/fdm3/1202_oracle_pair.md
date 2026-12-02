@@ -17,13 +17,13 @@ until he rules on it.
 
 | page | port | rows | launch (cwd `docs/octo-freedom/1022_v4`) | serving since |
 |---|---|---|---|---|
-| fdm3-oracle | 8793 | 272,159 rows of 30 s | `python3 -u out/fdm3_oracle.py 8793` | 2026-12-02 02:20:17, from its row cache in 0.8 s (built on spare port 8799 in 1,721.2 s while the old 8793 served) |
-| fdm3-htf-oracle | 8796 | 136,079 rows of 60 s | `FDM3_VW_SWAP=0 python3 -u out/fdm3_htf_oracle.py 8796` | 2026-12-02 01:51:16, from its row cache in 0.6 s |
+| fdm3-oracle | 8793 | 272,159 rows of 30 s | `python3 -u out/fdm3_oracle.py 8793` | 2026-12-02 18:36:30, from its row cache in 0.8 s (built on test port 8797 in 1,695.5 s while the old 8793 served) |
+| fdm3-htf-oracle | 8796 | 136,079 rows of 60 s | `FDM3_VW_SWAP=0 python3 -u out/fdm3_htf_oracle.py 8796` | 2026-12-02 18:36:30, from its row cache in 0.6 s (built on test port 8798 in 470.7 s) |
 
 - Both read their rows from `optimus9/orchestration/.rpl_cache/fdm3_rows/<settings>` (8793 `b84404017bb9f555`, 8796
   `53d5bd33756445af`) when nothing they read has changed. `FDM3_ROWS_CHECK=1` before a launch says whether it will.
-- The test pages 8797 / 8798 that built and checked all of this, and 8799, are stopped at the bank. 8793's rows equal
-  8797's and 8796's equal 8798's, every byte of both trades; the only meta difference is the new `goto` flag.
+- The test pages 8797 / 8798 that built and checked the 1202 ws15Mage reset are stopped. 8793's rows equal 8797's and
+  8796's equal 8798's, every byte of both trades, and no meta key differs.
 - The page script no longer draws the separate DIV / PM line (his 1126 line, joined to the r line at 1201).
 
 ---
@@ -32,7 +32,7 @@ until he rules on it.
 
 | line | prints | his words | home |
 |---|---|---|---|
-| 1 top line | the high (LONG) / low (SHORT) of the r line since the cell Mage last crossed 50, 0 dp \| the raw minutes since it | 1129 *"for each cell, for a long trade, print the high extremum before the row. for a short trade, print the low extremum  (0dp)"*, *"replace velocity with raw minutes"*; 1201 *"now, it will reset when ws{TF}Mage crosses 50"* | [fdm3_extremum.py](fdm3_extremum.py) |
+| 1 top line | the high (LONG) / low (SHORT) of the r line since the cell Mage last crossed 50, 0 dp \| the raw minutes since it | 1129 *"for each cell, for a long trade, print the high extremum before the row. for a short trade, print the low extremum  (0dp)"*, *"replace velocity with raw minutes"*; 1201 *"now, it will reset when ws{TF}Mage crosses 50"*; 1202 ws15Mage on lines of 15 minutes or more (section 2) | [fdm3_extremum.py](fdm3_extremum.py) |
 | 2 r line | the cell's ws{TF}r, 1 dp, grey; on ws1..ws6 of fdm3-oracle a D or P after it, and then the whole line green | 1125: the line values above the TO/AW line, in grey; 1201 *"DIV and PM will be reduced to D and P"* / *"D/P will now print after the line values"* / *"when D and P are printing, the full (value+D/P) line will print in the same green color"* | the page; DIV / PM from [fdm3_div.py](fdm3_div.py) |
 | 3 counterside (sky blue) | the cell's r, 0 dp, at the opposing trade's last 3 ws1 AW(exf) captures, oldest first | 1201 second idea; *"navy is too dark. try a sky blue color"*; *"swap the lines: sameside will be the bottom line, counter on the top line"* | [fdm3_last_good_r.py](fdm3_last_good_r.py) |
 | 4 sameside | the same at the row's own trade's last 3 captures | 1201 second idea | [fdm3_last_good_r.py](fdm3_last_good_r.py) |
@@ -43,17 +43,17 @@ Six 16 px lines, rows 98 px on both pages.
 
 ---
 
-## 2. The top line — extremum | minutes (1129, 1201)
+## 2. The top line — extremum | minutes (1129, 1201, 1202)
 
 | rule | value | whose |
 |---|---|---|
 | the pivot | 50 | his 1129 *"using 50 as the pivot"* |
-| the side of each row | the cell Mage (the emerging ws{TF}Mage at the row's print bar, the one that paints the cell) against 50 | his 1201 answer *"Cell Mage, 10-row hold"* (until 1201 the r line's own side) |
-| a cross holds | 10 rows before it starts a new high or low (300 s on 8793, 600 s on 8796) | his 1129 *"hold 10 rows.  this might not scale when we consider a ws60 cell, so there needs to be a way to handle the HTF cases.  let's use a static 10 for now and review before building further"* |
+| the side of each row | the cell Mage (the emerging ws{TF}Mage at the row's print bar, the one that paints the cell) against 50 | his 1201 answer, the cell Mage (until 1201 the r line's own side) |
+| the side on a line of 15 minutes or more | ws15Mage at the row's print bar against 50: every 8796 column (qws120 30 min, qws240 60 min included) and ws15 on 8793; g15, g30 and ws1..ws14 keep their own cell Mage | his 1202 *"instead of per-TF, now all lines >=15 will reset when ws15Mage crosses 50 (same logic, different trigger)"*, his answer *"Every line"* |
+| a cross | starts the new high or low on the cross row itself, on every line of both pages | his 1202 *"remove the 10 row dwell"* |
 | a Mage of exactly 50.00 | keeps the side of the row before it | his 1129 *"Keep the last side"* (said of the r line; carried to the Mage at 1201) |
 | the values | the printed 1-dp r line | his 1129 *"Printed 1-dp values"* |
 | a tie | the later row | his 1129 example: 81.7 at 06:40:30, 06:46:30 and 06:47:00, he took 06:47:00 |
-| a poke that does not hold | leaves both tags as they were | his 1129 answer |
 | the tags | kept out of the line cache, one home | his 1129 *"keep the tags out of the line cache"* |
 | the label | LONG prints the high, SHORT the low; value 0 dp \| rows back x the row's seconds / 60, unrounded (56.5 on a 30 s row) | his 1129 example (ws10 at 2026-09-03 07:43, 81.7 at 06:47) with his *"replace velocity with raw minutes"* prints 82\|56; font white, size unchanged (*"retain the white font"*) |
 
@@ -125,6 +125,7 @@ the row it finds, like a click does?  yes please"*.
 | where the row goes | the bottom of the window, its lower edge on the window's lower edge | his |
 | the highlight | the row becomes the clicked row | his *"yes please"* |
 | the buttons | PREV over NEXT, right of MID DAY | his *"it can sit above the NEXT >=3 button"*; sizes and labels MINE |
+| the keys | alt-p presses PREV, alt-n presses NEXT; read by key position; a key while a search runs does nothing | his 1202 *"can you assign alt-p and alt-n to the PREV and NEXT buttons?"*; the position, the busy rule and the "(alt-n)" / "(alt-p)" in the button titles MINE |
 
 | rows the button lands on | SHORT trade | LONG trade |
 |---|---|---|
@@ -155,16 +156,16 @@ How: the htf page's own server holds the last row time and the last trade at `GE
 ## 7. THE KNOBS — identified and sublime
 
 IDENTIFIED: a value with a name in the code. SUBLIME: a rule the code applies without a name - moving it changes rows
-just as much. Reading order is the cell's order. Only `EXT_HOLD` is an fdm3 knob with an env override
-(`W_FDM3_EXT_HOLD`, ruled in [fdm3_knobs.py](fdm3_knobs.py)); every other value is fixed in the file named.
+just as much. Reading order is the cell's order. `ORACLE_R_CFG` and `INFENCE_READ` (#11) are the only fdm3 knobs here, with
+env overrides `W_FDM3_<NAME>`, ruled in [fdm3_knobs.py](fdm3_knobs.py); every other value is fixed in the file named.
 
 | # | knob | value | kind | where | whose | moving it changes |
 |---|---|---|---|---|---|---|
-| 1 | `EXT_HOLD` | 10 rows | identified | fdm3_knobs.py | his 1129 "static 10", to review for the HTF cells | when a new high / low starts on the top line |
+| 1 | `RESET_TF` | 15 minutes | identified | fdm3_extremum.py `RESET_TF`, `reset_tf` | his 1202 ">=15", "ws15Mage" | which lines reset on ws15Mage |
 | 2 | `P50` (top line pivot) | 50.0 | identified | fdm3_extremum.py | his 1129 | the top line's sides |
-| 3 | the top line's side source | the cell Mage at the print bar | sublime | fdm3_oracle.py `MGS` -> `EV.walk` | his 1201 | every top-line reset |
+| 3 | the top line's side source | the cell Mage at the print bar; ws15Mage's at the print bar on a line of `RESET_TF` minutes or more | sublime | fdm3_oracle.py `MGS`, `EVS` -> `EV.walk` | his 1201, 1202 | every top-line reset |
 | 4 | a Mage of exactly 50.00 | keeps the last side | sublime | `EV.mage_side` (0) | his 1129 rule, carried to the Mage | rare resets |
-| 5 | a row with no Mage or no r | skipped: neither holds nor breaks a run | sublime | `EV.walk` | MINE | warm-up rows |
+| 5 | a row with no Mage or no r | skipped: neither starts nor ends a stretch | sublime | `EV.walk` | MINE | warm-up rows |
 | 6 | a new run's tag | starts from the run's own rows, its cross row included | sublime | `EV.walk` | MINE | the first value of each stretch |
 | 7 | a tie | the later row | sublime | `EV.walk` (`>=` / `<=`) | his 1129 example | the minutes on ties |
 | 8 | the tags as they stood BEFORE the row | the row itself is not in its own tag | sublime | `EV.walk` | MINE | no tag on its own row |
@@ -210,13 +211,14 @@ just as much. Reading order is the cell's order. Only `EXT_HOLD` is an fdm3 knob
 | 48 | a reload | does not jump to the last row; takes the last trade | sublime | `poll`, `fpoll` | MINE | - |
 | 49 | the trade sync | both ways | sublime | `fpoll` on both pages | MINE | - |
 | 50 | the host | the page's own hostname for the other port | sublime | `location.hostname` | MINE | both pages must be opened on the same host |
+| 51 | a line's minutes for `RESET_TF` | its TF; qws120 30, qws240 60 (the q columns' own TF), g15 0.25, g30 0.5 | sublime | fdm3_oracle.py `QT`, `ln.tf_seconds` | MINE | whether qws120 / qws240 reset on ws15Mage |
+| 52 | the keys | alt-p, alt-n, by key position (`KeyP`, `KeyN`), no ctrl / shift / meta | identified | page script `keydown` | his 1202; the position MINE | - |
 
 ---
 
 ## 8. Open
 
 - His counterside 01:19:30 against the page's 01:22:30 (section 4).
-- His 1129 review of `EXT_HOLD` for the HTF cells (*"there needs to be a way to handle the HTF cases"*) - 10 rows is 10 minutes on 8796.
 - Two trade clicks inside one second can reach the htf server out of order; the pair then shows the earlier click.
 
 ---
@@ -231,4 +233,8 @@ just as much. Reading order is the cell's order. Only `EXT_HOLD` is an fdm3 knob
 | the top line against a run-length construction (1201) | 0 of 34,000 off on 8797, 0 of 36,000 on 8798 |
 | live 8796 against 8798, live 8793 against 8797 | every byte equal, both trades |
 | `/goto` | read, set, a trade outside 0 / 1 ignored, `Access-Control-Allow-Origin: *` |
-| the buttons, the follow and the trade sync in a browser | not checked by me - no JS engine on the server |
+| the top line against a separate forward loop on the served r line and Mage paint (1202 ws15Mage reset) | 8797: 0 of 4,626,703 cells off; 8798: 0 of 2,449,422 |
+| every byte outside the top line against the pages before 1202 | equal on both trades, both pages |
+| live 8793 against 8797, live 8796 against 8798 (1202 switch) | 0 of 68,039,750 / 0 of 38,102,120 bytes differ on each trade; no meta key differs |
+| the alt-p / alt-n keys in headless Chrome (Windows side) | the page script parses; alt-n -> NEXT, alt-p -> PREV; n alone, ctrl-alt-n, alt-shift-p, alt-x and alt-n during a search -> nothing |
+| the buttons, the follow and the trade sync in a browser | not checked by me |

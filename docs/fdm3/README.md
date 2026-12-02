@@ -99,9 +99,8 @@ at import unless `W_FDM3_EXPERIMENT=1`. The env override is `W_FDM3_<NAME>`.
 | `UNTAG50` | his "-" on the counter side of 50 (his name pending) | 1 - banked 1121 |
 | `ORACLE_R_CFG` | his *"K len:6, RSI len:6, stoch range: 9"* (MY name for the knob) | 6,6,9 - banked 1122 with the machine |
 | `RED4_LINES` | the lines of his red suffix, *"expand the red colour mech's coverage to include ws2-ws15"* (MY name for the knob) | 2-15 - banked 1122 with the machine; 8-15 on 8794; 1-15 since his 1126 b9 colours |
-| `EXT_HOLD` | his 1129 *"hold 10 rows"* on the top line's 50 cross, the cell Mage's since his 1201 (MY name for the knob) | 10 - his *"a static 10 for now"*, to review for the HTF cells |
 
-Every other value behind the oracle pair's cell lines, buttons and paired view is fixed in its file, not an fdm3 knob - all 50 are listed, identified and sublime, in [1202_oracle_pair.md](1202_oracle_pair.md) section 7.
+Every other value behind the oracle pair's cell lines, buttons and paired view is fixed in its file, not an fdm3 knob - all 52 are listed, identified and sublime, in [1202_oracle_pair.md](1202_oracle_pair.md) section 7.
 
 `fdm-20-80-fnc` in `v4_knobs` stays at 20.0. Joe 1115: *"keep it as a fdm3 fence"* — so fdm2 step
 1, the reversal population, the handoff walk's candidate test and the re-entry's inside test are
