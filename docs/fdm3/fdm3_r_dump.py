@@ -15,6 +15,8 @@ HIS ANSWERS 1128:
                  *"Extend to 10-04 23:57"*: to the last mark the tape can print (its print bar, mark + 60 s, on the tape,
                  which ends 10-04 23:59:55) - 23:58 on the 1-minute table, 23:57 on the 3-minute, 23:52 on the 8-minute
     the 1 min    HIS 1129 *"3 minute and 1 minute"* (the tables his 10 agents read): fdm3_r_1min, the same columns
+    the 3 min    HIS 1201 *"add 08-20 to 09-02 (fuill days) to fdm3_r_3min db table"*: fdm3_r_3min starts 2026-08-20
+                 00:00:00, so it runs 08-20 00:00 .. 10-04 23:57; the 1- and 8-minute tables keep 09-03 00:00
 
 THE TABLES (pk_optimizer, names MINE): fdm3_r_3min and fdm3_r_8min, one row per mark, the four r values its columns.
 HIS 1128 *"add a date column in mm-dd format"*: `date`, the mark's UTC date, the first column (MINE, the place).
@@ -23,7 +25,9 @@ rows beside these instead of overwriting them; a re-run at the same ones replace
 
 THE CHECK: each value rounded to 1 dp must equal the grey r line 8796 serves on the row labelled with the mark.
 
-usage: fdm3_r_dump.py      write both tables and print the check
+usage: fdm3_r_dump.py [table ...]      write the tables (all three, or the ones named) and print the check. Before a
+       write, every row the table already holds for the window must equal the value computed now, or it refuses - so a
+       re-run that would CHANGE a stored row stops instead
 """
 import datetime as dt
 import io
@@ -43,7 +47,8 @@ for _p in ('/home/joe/thecodes', V4, os.path.dirname(os.path.abspath(__file__)),
 TFS = (3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 240)   # HIS 1128 *"for ws20,30,45,60"*, *"add ws15 and ws5"*, *"add
 #                                                  ws10,90,120,240"*, HIS 1129 *"add ws3r"* - the columns in TF order (MINE)
 START, END = '2026-09-03 00:00:00', '2026-10-04 23:58:00'   # HIS 1128 / HIS 1129 the end of the tape, both included
-TABLES = {'fdm3_r_1min': 1, 'fdm3_r_3min': 3, 'fdm3_r_8min': 8}    # table -> the interval in minutes
+START_3MIN = '2026-08-20 00:00:00'               # HIS 1201 *"add 08-20 to 09-02 (fuill days) to fdm3_r_3min"*
+TABLES = {'fdm3_r_1min': (1, START), 'fdm3_r_3min': (3, START_3MIN), 'fdm3_r_8min': (8, START)}   # table -> (minutes, first mark)
 READ = 'closed_prev_30s'                         # 8796's grey r line, the b9's read
 READ_AFTER_S = 55                                # HIS 1128: the row labelled at the mark reads mark + 55 s
 SEAM_S = 30
@@ -82,8 +87,12 @@ def main():
     db = DatabaseManager(**get_db_config()); db.connect()
     pages = {p: json.load(urllib.request.urlopen('http://127.0.0.1:%d/meta' % p)) for p in (PAGE, PAGE_LO)}
     try:
-        for table, every in TABLES.items():
-            marks = np.arange(ms(START), ms(END) + 1, every * 60000, dtype=np.int64)
+        only = set(sys.argv[1:])
+        assert only <= set(TABLES), ('unknown table', only - set(TABLES))
+        for table, (every, start) in TABLES.items():
+            if only and table not in only:
+                continue
+            marks = np.arange(ms(start), ms(END) + 1, every * 60000, dtype=np.int64)
             #   the row labelled at the mark prints at mark + 60 s, where closed-prev 30 s shows the mark + 55 s value
             k = np.searchsorted(ts, marks + 60000)
             assert (ts[k] == marks + 60000).all(), 'a print bar is not a bar on the tape'
@@ -111,6 +120,16 @@ def main():
                 after = c_
             rows = [(utc(m)[5:10], int(m), utc(m), utc(m + READ_AFTER_S * 1000), cfg, READ) + tuple(float(v[t][i]) for t in TFS)
                     for i, m in enumerate(marks)]
+            #   the rows already stored must come back unchanged: REPLACE rewrites them, so they must equal this run exactly
+            old = {int(r_['ts_ms']): tuple(float(r_['ws%dr' % t]) for t in TFS)
+                   for r_ in db.execute("SELECT ts_ms, %s FROM %s WHERE r_cfg=%%s AND r_read=%%s"
+                                        % (', '.join('ws%dr' % t for t in TFS), table), (cfg, READ), fetch=True)}
+            mine = {r_[1]: r_[6:] for r_ in rows}
+            outside = sorted(set(old) - set(mine))
+            assert not outside, ('the table holds marks outside this window', utc(outside[0]))
+            differ = [m for m in old if old[m] != mine[m]]
+            assert not differ, ('a stored row would change', utc(differ[0]), old[differ[0]], mine[differ[0]])
+            print('%s: %d rows already stored, every one equal to this run; %d new' % (table, len(old), len(rows) - len(old)))
             db.executemany("REPLACE INTO %s (`date`, ts_ms, ts_utc, read_utc, r_cfg, r_read, %s) VALUES (%s)"
                            % (table, ', '.join('ws%dr' % t for t in TFS), ', '.join(['%s'] * (6 + len(TFS)))), rows)
             n = db.execute("SELECT COUNT(*) n, MIN(ts_utc) a, MAX(ts_utc) z FROM %s WHERE r_cfg=%%s AND r_read=%%s" % table,

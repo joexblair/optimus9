@@ -23,6 +23,7 @@ EXF_SUFFIX = int(_FK.EXF_SUFFIX)                         # HIS 1121: the seven-b
 ORACLE_R_CFG = str(_FK.ORACLE_R_CFG)                     # HIS 1121: the ws{TF}r config, 'db' or 'k_len,rsi,stc'
 UNTAG50 = int(_FK.UNTAG50)                               # HIS 1120: "-" on the counter side of 50, 1 on
 #   HIS 1120 "hold 1, tolerance 0.67", towards/away only: None = v4's banked pair, else (tolerance r-points, hold bars)
+EXT_HOLD = int(_FK.EXT_HOLD)                              # HIS 1129 rows a cross of 50 holds (fdm3_extremum)
 _tl = str(_FK.TA_LIFT)
 TA_LIFT = None if _tl == 'v4' else (float(_tl.split(',')[0]), int(_tl.split(',')[1]))
 assert _tl == 'v4' or len(_tl.split(',')) == 2, 'W_FDM3_TA_LIFT is "v4" or "tolerance,hold": %r' % _tl

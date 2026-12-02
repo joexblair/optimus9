@@ -2836,3 +2836,71 @@ d5326a17af6f  did you include ws3r in the 1 minute table?  if not, it needs to b
 5a41bd22a709  let's look at the ~15% that failed the prediction.  I see a high ws60r oob at 09-03 0918 that falls to ib at 1000 then returns to oob at 1500 - is that one of the failed predictions?
 387314541b0f  the 50-crossed rule belonged to the lines that move ws60r, not ws60r itself.  that's on me for being unclear
 4e89452fe03b  we're not going to work on the agents output now - I've learnt what I need for the next stage of fdm3's development.  bank everything you have and add my above note re ws60r.   prep the docs so that we can pick this up at a later stage
+88159c1fddee  the next job is to replace the 'up|dn' line in both oracle and htf-oracle with a new mech: / -the mech has two parts: / --for each cell, for a long trade, print the high extremum before the row. for a short trade, print the low extremum  (0dp) / --calculate the velocity of the line between the extremum and the current row / -formatting: retain the white font. reduce the size if needed, to fit the additional characters / -example output: / --at 09-03 0743 on ws10, LONG trade / --the extremum was 81.7 at 0647 / ---the calcs will be -32.5 (49.2 - 81.7) divided by 56 minutes (0743 - 0647) / --the label will show '82|-0.58' / -optimisation for the realtime walk:  tag each line with its latest min and max extrema, using 50 as the pivot. eg, if a line is printing under 50 then store the minimum value for that line
+0a9512583456  the min/max extremum tagging should also be produced in the line cache
+d15c86657b61  replace velocity with raw minutes
+c92ad51bf353  keep the tags out of the line cache
+fb360f9c09ac  yes (switch 8793 and 8796 to the extremum|minutes label)
+306d579873f1  sidegig:  there was a power outage in the last 2-4 days, and a I forgot to pass in the TV klines+volume csv (required to fill the gaps) / what ranges are empty? I'll build the csvs and drop them into the kline sanitise service
+88fc2210fdbc  we've had another power reset. restart 8793 and 8796 please
+c8a73efc2699  recheck the klines thanks
+1a14cf53aa1a  oracle and htf-oracle update: / the DIV/PM row will now be incorporated with line value (in oracle) / -DIV and PM will be reduced to D and P / -D/P will now print after the line values. example 09-03 00:38:00 / "73.21 42.9, 38.1 D, 34.3 P, 16.3 P, 6.3 P, 13.7 P, 18.1 P, 27.0, 35.1, ..." / -when D and P are printing, the full (value+D/P) line will print in the same green color / for oracle and htf-oracle, a new mech will now occupy the space (line) under the line value and above the TO/AW data: / name: 'fdm3-last-good-r` / mech: / -at each ws{TF}Mage to ib, on the target-side of the trade (ie a high oob to ib for a LONG, a low oob to ib for a SHORT) / --walkback-to-lookforward and find the extreme price.  for a high extreme, the High (of OHLC) is recorderd.  for a low extreme, the Low is recorded / --record the ws{TF}r value at that bar / --tag the r line with the time and the value / -the output will follow the same format as the top line, eg {extreme-r-stored-on-Mage-to-ib}/{minutes since extreme} / top line update: / currently, the top line (latest-extreme/time) resets the "latest-extreme" when ws{TF}r crosses 50.  now, it will reset when ws{TF}Mage crosses 50
+12117426084a  answers 1201 (dialog): "Closed Mage (Recommended)" / "Your 1125 walk (Recommended)" / "Cell Mage, 10-row hold (Recommended)" / "The row holding it (Recommended)"
+b9352dc181ca  add 08-20 to 09-02 (fuill days) to fdm3_r_3min db table
+ddc6db4469e8  thanks for the view on 8797.  I can see that it's not exactaly what I need - here's the next idea to test: / instead of {value}|{delay}, the line will now follow this double-lined format:  / line1:"{sameside-3rd-to-last value}|{sameside-2nd-to-last-value}|{sameside-last-value}" / line2:"{counterside-3rd-to-last value}|{counterside-2nd-to-last-value}|{counterside-last-value}" / --the font will be reduced to the same size as the AW/TO line / --the values remain 0 dp / --the counterside line will use a blue font that is not bright, and contrasts well against both the grren and red backgrounds (for easy viewing) / to build the two three-value-lines, you'll need the timestamps of the last 3 sameside ws1 AW(exf) events, and the last 3 counterside ws1 AW(exf) events / -the AW(exf) events will be separated by ws1r crossing 50 / -the correct  "ws1 AW(exf)" event timestamp to capture is the last event before ws1r crosses 50.  there is no wob on the 50 cross / -the counter-side AW(exf) events will be collected from the opposing trade's events / -example for a SHORT ws10 at 09-01 02:40:30.  (eyeballed values) / --02:40:30 is a sameside AW(exf), and is not a candidate for the three required timestamps.  02:40:30 will become a candidate when ws1r has crossed over then under 50 (for our SHORT example) at 02:57.  if the example was a LONG trade, then the cross would be "under then over 50" / --the sameside captures: / ---the third to last AWexf event is 01:15:30 / ---the second to last is is 01:28 / ---the last (latest) is 01:56 / --the counterside captures: / ---third, 01:19:30 / ---second, 01:41 / ---last, 02:27:30 / the ws10 sameside line: "55|41|24"   / the ws10 counterside line: "57|28|23"
+18c3fec4ea9e  answers 1201 two-line fdm3-last-good-r (dialog): "Any entry into AW(exf) (Recommended)" / "both oracle and htf-oracle will use this mech.  htf-oracle will calculate the same ws1 data as oracle, but it will not print a ws1 column"
+6555433f4af6  answer 1201 htf value (dialog): "The htf row holding it (Recommended)"
+8f1ad67b39d1  htf-oracle will calculate the same ws1 data as oracle, but it will not print a ws1 column
+7f5d9880ca35  the counterside line will use a blue font that is not bright, and contrasts well against both the grren and red backgrounds
+3d194c81e4bf  the font will be reduced to the same size as the AW/TO line
+64193339e3a3  navy is too dark. try a sky blue color
+cecb7ce50d90  swap the lines: sameside will be the bottom line, counter on the top line
+ee878d6869c6  looks good so far.  can you add a button that jumps to the next oracle row where >= 3 DIVs have printed? / the secondary ask of the button:  when the button is clicked in oracle 8797, can htf-oracle 8798 navigate to the same 1minute row?
+7602fad3a2d5  a button that jumps to the next oracle row where >= 3 DIVs have printed
+a76b36a453ea  when the button is clicked in oracle 8797, can htf-oracle 8798 navigate to the same 1minute row?
+1513cfba39b3  thanks.  for both 8797 and 8798: when the row is selected by the button, locate the row at the bottom of the window so that I can see the incoming data
+2d18ef202beb  for both 8797 and 8798: when the row is selected by the button, locate the row at the bottom of the window so that I can see the incoming data
+55f458d3713b  this is great.  I'm still reviewing the data, so I'll let you know when we can bank / should the button also highlight the row it finds, like a click does?  yes please / add a PREV >=3 button as well thanks.  it can sit above the NEXT >=3 button
+0751c07266ea  add a PREV >=3 button as well thanks. it can sit above the NEXT >=3 button
+a1f2abe7eae1  should the button also highlight the row it finds, like a click does? yes please
+cc8441fea6da  if I manually click on an 8797 row, can you make 8798 update as well?
+c51d8b713652  you're a wizzard🙏🏻   lets keep the long and short in sync as well
+e7e3b472202f  lets keep the long and short in sync as well
+84cdff4f872b  bank it and make this the machine. commit push all. update all the docs - check through the transcript and make sure we haven't missed anything.  hunt for the knobs, both identified and sublime, and drop them in the spec doc
+42d2e2426e3d  bank it and make this the machine
+8bf0d9da9378  answers 1129 (dialog): "hold 10 rows.  this might not scale when we consider a ws60 cell, so there needs to be a way to handle the HTF cases.  let's use a static 10 for now and review before building further" / "Keep the last side" / "Printed 1-dp values"
+6eae3a5b062c  ...
+eb0cf59caa58  for each cell, for a long trade, print the high extremum before the row. for a short trade, print the low extremum (0dp)
+59755edf65e4  now, it will reset when ws{TF}Mage crosses 50
+1cee7c9b6bab  DIV and PM will be reduced to D and P
+98c29666716d  D/P will now print after the line values
+0d0424be9330  when D and P are printing, the full (value+D/P) line will print in the same green color
+2a8306be8a68  using 50 as the pivot
+04dc3a666e39  Cell Mage, 10-row hold
+92b150a914ab  hold 10 rows. this might not scale when we consider a ws60 cell, so there needs to be a way to handle the HTF cases. let's use a static 10 for now and review before building further
+ded4f0d918c3  Keep the last side
+df429738f111  Printed 1-dp values
+130ced5949f4  retain the white font
+0ca217630aa9  38.1 D, 34.3 P, 16.3 P, 6.3 P, 13.7 P, 18.1 P
+a6ab67a0419d  to build the two three-value-lines, you'll need the timestamps of the last 3 sameside ws1 AW(exf) events, and the last 3 counterside ws1 AW(exf) events / -the AW(exf) events will be separated by ws1r crossing 50 / -the correct "ws1 AW(exf)" event timestamp to capture is the last event before ws1r crosses 50. there is no wob on the 50 cross / -the counter-side AW(exf) events will be collected from the opposing trade's events
+fe2e76509590  Any entry into AW(exf)
+a9fe3b842b75  no wob on the 50 cross
+04a9337ec747  the last event before ws1r crosses 50
+25dcce2241c5  02:40:30 will become a candidate when ws1r has crossed over then under 50 (for our SHORT example) at 02:57. if the example was a LONG trade, then the cross would be "under then over 50"
+62ab69b639e0  the values remain 0 dp
+5ba47b198555  The htf row holding it
+240e68cc7f71  DIVs
+c05a36d547e2  yes please
+7dc413be6473  it can sit above the NEXT >=3 button
+05f58c014ef1  there needs to be a way to handle the HTF cases
+5e86796ace81  hold 10 rows
+b3995536a1a7  a static 10 for now
+e331c0faa7c6  instead of {value}|{delay}, the line will now follow this double-lined format: / line1:"{sameside-3rd-to-last value}|{sameside-2nd-to-last-value}|{sameside-last-value}" / line2:"{counterside-3rd-to-last value}|{counterside-2nd-to-last-value}|{counterside-last-value}" / --the font will be reduced to the same size as the AW/TO line / --the values remain 0 dp / --the counterside line will use a blue font that is not bright, and contrasts well against both the grren and red backgrounds (for easy viewing) / to build the two three-value-lines, you'll need the timestamps of the last 3 sameside ws1 AW(exf) events, and the last 3 counterside ws1 AW(exf) events / -the AW(exf) events will be separated by ws1r crossing 50 / -the correct "ws1 AW(exf)" event timestamp to capture is the last event before ws1r crosses 50. there is no wob on the 50 cross / -the counter-side AW(exf) events will be collected from the opposing trade's events
+1f5dce832288  02:40:30 is a sameside AW(exf), and is not a candidate for the three required timestamps. 02:40:30 will become a candidate when ws1r has crossed over then under 50 (for our SHORT example) at 02:57. if the example was a LONG trade, then the cross would be "under then over 50"
+aa18b1bd95c0  both oracle and htf-oracle will use this mech. htf-oracle will calculate the same ws1 data as oracle, but it will not print a ws1 column
+346c8658efc8  replace the 'up|dn' line in both oracle and htf-oracle with a new mech
+17c3e671200f  retain the white font. reduce the size if needed, to fit the additional characters
+8ce09c31427c  at 09-03 0743 on ws10, LONG trade / --the extremum was 81.7 at 0647
+6970e11ba062  optimisation for the realtime walk: tag each line with its latest min and max extrema, using 50 as the pivot. eg, if a line is printing under 50 then store the minimum value for that line
+253b331202c3  currently, the top line (latest-extreme/time) resets the "latest-extreme" when ws{TF}r crosses 50. now, it will reset when ws{TF}Mage crosses 50
+206cb4a97689  tag each line with its latest min and max extrema, using 50 as the pivot

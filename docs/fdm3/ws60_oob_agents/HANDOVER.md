@@ -94,12 +94,12 @@ The seam jump (HIS 1129, BRIEF.md READ FIRST item 4), on the emerging 5 s ws60r,
 | table | rows | span | columns |
 |---|---|---|---|
 | `pk_optimizer.fdm3_r_1min` | 46,079 | 2026-09-03 00:00:00 .. 2026-10-04 23:58:00 | date, ts_ms, ts_utc, read_utc, r_cfg, r_read, ws3r, ws5r, ws10r, ws15r, ws20r, ws30r, ws45r, ws60r, ws90r, ws120r, ws240r |
-| `pk_optimizer.fdm3_r_3min` | 15,360 | 2026-09-03 00:00:00 .. 2026-10-04 23:57:00 | the same |
+| `pk_optimizer.fdm3_r_3min` | 22,080 | 2026-08-20 00:00:00 .. 2026-10-04 23:57:00 - his 1201 *"add 08-20 to 09-02 (fuill days) to fdm3_r_3min db table"*: 6,720 rows added (480 a day), the 15,360 before unchanged | the same |
 | `pk_optimizer.fdm3_r_8min` | 5,760 | 2026-09-03 00:00:00 .. 2026-10-04 23:52:00 | the same |
 
 - Every value is the grey r line (r 6,6,9, read closed_prev_30s). A row labelled T reads T + 55 s.
 - Key (ts_ms, r_cfg, r_read). Written by `docs/fdm3/fdm3_r_dump.py`.
-- Checked against the pages: 0 off on all three tables.
+- Checked against the pages: 0 off on all three tables. The 1201 3-minute extension: 0 of 154,560 off on 8796 (ws20..ws240) and 0 of 88,320 off on 8793 (ws3..ws15). `fdm3_r_dump.py [table ...]` writes only the tables named, and refuses when a stored row would change.
   - ws20r and up against 8796's row labelled at the mark.
   - ws3r, ws5r, ws10r and ws15r against 8793's row labelled mark + 30 s.
 
