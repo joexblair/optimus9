@@ -1,5 +1,7 @@
-"""The high / low extremum and the minutes since it - HIS 1129, the row that replaces up|dn on fdm3-oracle (8793) and
-fdm3-htf-oracle (8796).
+"""`fdm3-r-extremum` - the high / low extremum and the minutes since it - HIS 1129, the row that replaces up|dn on
+fdm3-ltf-oracle (8793) and fdm3-htf-oracle (8796), the cell's top line.
+
+HIS 1204 NAME: `fdm3-r-extremum`, his *"your naming picks are good 🙏🏻 formalise them both"*.
 
 HIS WORDS 2026-11-29: *"replace the 'up|dn' line in both oracle and htf-oracle with a new mech"* / *"for each cell, for a
 long trade, print the high extremum before the row. for a short trade, print the low extremum  (0dp)"* / *"retain the

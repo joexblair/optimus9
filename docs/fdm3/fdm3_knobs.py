@@ -133,6 +133,16 @@ VWAP_BAND_MULT = _knob('VWAP_BAND_MULT', 1.7)                   # his `fdm3-vwap
 #   `large-trade`"*. Distinct ws8..ws15 lines, counted from the trade's first row to the row being
 #   read; the first row past this count prints `lrg` and holds it to the trade's close.
 SMALL_TRADE_MAX_TOEXF = _knob('SMALL_TRADE_MAX_TOEXF', 2, int)   # his `fdm3-small-trade-max-toexf`
+#   HIS 1203 *"make the div/pm separation value a {knob:1,'fdm3-min-divpm-update-gap'} minute(s)"*: the r diff on fdm3-ltf-oracle and
+#   fdm3-htf-oracle - a DIV/PM row this many minutes or less after the DIV/PM row before it takes no tag and prints
+#   against the base the earlier row printed against (his 1203 *"retain the first dataset and drop the second dataset"*)
+MIN_DIVPM_UPDATE_GAP = _knob('MIN_DIVPM_UPDATE_GAP', 1.0)   # his `fdm3-min-divpm-update-gap`, minutes
+#   HIS 1204 *"the '>=3 DIV' gate will now have a sibling gate that needs to be accessible from oracle's buttons:  when a
+#   div/pm row appears, count the number of fields that are >92 for a long trade, or <8 for a short trade."* / *"if the count
+#   is > {knob:5,'fdm3-divpm-gate2-count'}, then the row will be a `divpm-checkpoint`"* - on fdm3-ltf-oracle, his answers: the
+#   fields are the r values on ws1..ws15 (no g lines), every DIV/PM row is checked (a row the 1-minute gap drops too), and
+#   PREV / NEXT stop on a row that passes either gate
+DIVPM_GATE2_COUNT = _knob('DIVPM_GATE2_COUNT', 5, int)   # his `fdm3-divpm-gate2-count`, fields
 #   HIS 1119: *"I'm not using the m-no-rev column. drop it and replace it with a new max Mage TF
 #   column that repeats the value on every row of the leg"*. The two M-no-rev columns are gone;
 #   one column takes their place, holding the INCOMING leg's max oob Mage TF carried across the
@@ -378,6 +388,12 @@ RULED = {
                                           'side of the centre, so a 25 minute span'),
     'SIDEWAYS_RETEST_DIFF_PCT': (0.88, 'his `fdm3-sideways-retest-diff-pct` - the open-extremum '
                                        'gap ceiling, as a percent of the EARLIER open'),
+    #   HIS 1204 *"8800 and 8799 look good.  build it on the prod ports and make it the machine.  commit push and update
+    #   specs/knobs"* - the two knobs of the 1203 / 1204 builds, banked at their defaults
+    'MIN_DIVPM_UPDATE_GAP': (1.0, 'his `fdm3-min-divpm-update-gap` - minutes; a DIV/PM row this close after the one '
+                                  'before it takes no fdm3-divpm-r-diff tag'),
+    'DIVPM_GATE2_COUNT': (5, 'his `fdm3-divpm-gate2-count` - fields; a DIV/PM row with more than this many ws1..ws15 '
+                             'r over 92 (long) / under 8 (short) is a `divpm-checkpoint`'),
 }
 
 

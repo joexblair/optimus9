@@ -2909,3 +2909,47 @@ acbfda6739d7  instead of per-TF, now all lines >=15 will reset when ws15Mage cro
 b5b920623bb2  remove the 10 row dwell
 5c472d3da335  Every line
 51029c7dc264  can you assign alt-p and alt-n to the PREV and NEXT buttons?
+d3e2c2fc2ca0  can you capture the up and down arrows (alt or raw) to move the highlighted row in jumps of 1 minute?
+f4a42041f2ab  rename fdm3-oracle to fdm3-ltf-oracle (alias: ltf-oracle)
+69cf49496cd8  replace the ws16/22 column with a new DIV/PM column
+d38bd9ee8524  change the the DIV/PM pattern reporting. instead of reporting green letters next to the line value, the reporting will move to the new column
+66b9ea15160e  the data will be presented in a 2 line format - the D's will be on the top row, and the P's will be on the bottom line. both lines will print a space if the other line is carrying a value
+8dfb52b81c01  the existing green font will be applied to the r-values line, for every column in the row. ie, for g15 to ws15, the r-line value's will be painted green
+7582f2555cfb  the same green colouring will apply in the new DIV/PM column
+16c8015cf125  for each r-line from ws2-ws15 in ltf-oracle, and for all htf lines, a new mech will be created to show the r-value diff since the last DIV/PM row
+f8dcfd849633  there is no requirement for a minimum DIV count
+ecf3d43f34a7  the r line should be able to retain its font size, based on what I eyeball on the top row
+459c60a8f42e  at every div/pm trigger row, collect the r value and tag it (tag rather than look back so that we are optimised for real-time )
+b14d56c8703b  for every row in ltf-oracle and htf-oracle, print the r-line diff (dp0) betweeen the tagged line and the current row
+a0fb23a0bb39  D on top
+ec7b59833520  Round
+91b23025a84e  Any D or P
+6a6e7c879e83  Name + docs
+63e3182ebbc2  the div/pm rows are all printing diff +0. move the seam one row forward, so that I can see the diff between this div/pm row vs the last div/pm row
+b6bbffe008e5  08-30 0701 data should show me the diff between 0657 and 0701
+9663abb5d81a  if two div/pm rows trigger 1 minute apart, retain the first dataset and drop the second dataset
+a041c3c5b909  you can see the impact of the second dataset in htf-oracle: the 2103 row has actionable diff data, and 2104 kills it
+f5a7cf54e6f9  Same base as 21:03 (Recommended)
+eb9f8b85a4b7  make the div/pm separation value a {knob:1,'fdm3-min-divpm-update-gap'} minute(s)
+9c8d789fc9a1  at 08-31 SHORT 1141, why is ws45 printing 84|79 for the top line, but the line value is 68.4?
+7a0c1e80db41  I'm using 8797 and 8798 presently. stopping the app has broken my work
+b2b9428462b9  it's been an hour
+31e01e4106b6  this should be in your submit hook
+8b59ae20df3c  modify the PREV and NEXT buttons. they currently move to the next (per trade) div/pm pattern having >=3 DIV, which fdm3 is using to create a checkpoint.
+6ba0717fc03e  the '>=3 DIV' gate will now have a sibling gate that needs to be accessible from oracle's buttons: when a div/pm row appears, count the number of fields that are >92 for a long trade, or <8 for a short trade.
+015cad0934da  if the count is > {knob:5,'fdm3-divpm-gate2-count'}, then the row will be a `divpm-checkpoint`
+e06485089aed  refer 261204_oracle_button_move.png for a UI update
+e8b478c1fb3c  The r line's value after the | (82.6 in "-1 |82.6") on ws1..ws15. (no g lines)
+2b52a0a5ec5e  Yes, every DIV/PM row (Recommended)
+d9d327bc228c  Yes, every DIV/PM row
+82e9cb239754  One pair, either gate
+6413ff305048  on ws1..ws15. (no g lines)
+20395708b681  we need a formal name for the top two fdm3-ltf-oracle lines. fdm3-something1 and fdm3-something2. do you have any suggestions?
+25673b83b355  your naming picks are good 🙏🏻 formalise them both
+9a9db2bbd1b0  formalise them both
+4a947490bbcf  8800 and 8799 look good. build it on the prod ports and make it the machine. commit push and update specs/knobs
+cc99c0108041  8800 and 8799 look good.
+b444af437e9b  build it on the prod ports and make it the machine.
+1064aa3f48a7  build it on the prod ports and make it the machine
+437d67cbad73  commit push and update specs/knobs
+1c39bd786152  retain the first dataset and drop the second dataset

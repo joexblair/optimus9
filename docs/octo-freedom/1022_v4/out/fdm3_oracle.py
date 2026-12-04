@@ -201,6 +201,7 @@ the lines, the TF and the side - the same in all 8 states - so they can be read 
 process took 216.8 s, the runs after it in the page 97.9 s to 109.4 s (cause not traced): fork after the bank run.
 Scratch: scratchpad/gpucpu/.
 
+HIS 1204 NAME `fdm3-r-extremum` (his *"your naming picks are good 🙏🏻 formalise them both"*): the cell's top line.
 HIS 1129 *"replace the 'up|dn' line in both oracle and htf-oracle with a new mech"*: for each cell, on a LONG trade the
 high extremum before the row, on a SHORT trade the low (0 dp), then his *"replace velocity with raw minutes"*: the minutes
 from its row to this row - his example ws10 at 2026-09-03 07:43:00 on the LONG trade, 81.7 at 06:47:00, prints 82|56.
@@ -350,7 +351,9 @@ G_COLS = ('g15', 'g30') if not HTF else ()
 G_KEY = {'g15': -15, 'g30': -30}
 if not HTF:
     LINES = list(G_COLS) + LINES
-    SUMS = [('ws16-22', range(16, 23))]
+    #   HIS 1202 *"replace the ws16/22 column with a new DIV/PM column"*: no sum column on fdm3-ltf-oracle; the DIV/PM
+    #   column is drawn by the page script from the DIV / PM bytes (O_DIV), in the sum's place
+    SUMS = []
 if HTF:                                         # HIS 1124: his 16 columns are every column but the time; no sums
     LINES, SUMS = ['ws%d' % t for t in HTF_COLS], []
 #   HIS 1127 *"build 2 new lines, qws120r and qws240r. the q is for quad"* / *"add these two columns betweeen 'ws240' and
@@ -422,6 +425,7 @@ VW_SWAP = os.environ.get('FDM3_VW_SWAP', '0') == '1'
 RL_BYTES = 2 * len(LINES)         # HIS 1127 fdm3-oracle too: *"add the emerging r values, following the htf-oracle's row
 #                                   format"*, his answer *"The b9's read, as 8796"*
 VW_BYTES = VW_N * len(VW_TFS)
+#   HIS 1204 NAME `fdm3-r-extremum` (his *"your naming picks are good 🙏🏻 formalise them both"*) - the cell's top line
 #   HIS 1129 the high / low extremum and the raw minutes since it, per line: the value at 0 dp (one byte, 255 none) and
 #   the rows from its row to this one as a uint16 (two bytes, low first, 65535 none; the page prints rows x step as
 #   minutes), for the row's own trade side - so it differs between the page's two trades. docs/fdm3/fdm3_extremum.py
@@ -430,6 +434,58 @@ EV_BYTES = 3 * len(LINES)
 #   captures, oldest first, then at the opposing trade's last 3 - six bytes. docs/fdm3/fdm3_last_good_r.py
 LG_BYTES = 2 * 3 * len(LINES)
 LG_NOTE = []                    # the start-up's fdm3-last-good-r lines - a list so the child can hand it back
+#   HIS 1204 NAME `fdm3-divpm-r-diff` (his *"your naming picks are good 🙏🏻 formalise them both"*) - the cell's second line, the diff before the | and the r after it
+#   HIS 1202 *"for each r-line from ws2-ws15 in ltf-oracle, and for all htf lines, a new mech will be created to show the r-value diff since the last DIV/PM row"*,
+#   *"there is no requirement for a minimum DIV count"*, his answer *"Any D or P"*: per line in RD_LINES one int8, the
+#   line's printed r on this row less its printed r at the last DIV/PM row before it (his 1202 "move the seam one row
+#   forward", at the build below) - a row where any of ws1..ws6
+#   prints D or P on the row's own trade, 0 dp, his answer *"Round"* (half away from zero). On fdm3-htf-oracle the
+#   DIV/PM row is the 1-minute row holding the 30 s one (his 1201 *"The htf row holding it"*). His
+#   *"at every div/pm trigger row, collect the r value and tag it (tag rather than look back so that we are optimised for real-time )"*:
+#   the tag is carried forward from the row after the DIV/PM row. RD_NONE: no DIV/PM row before this one, or no r on
+#   the tag row or on this row
+RD_LINES = list(LINES) if HTF else ['ws%d' % t for t in range(2, 16)]
+RD_BYTES = len(RD_LINES)
+RD_NONE = -128
+RD_NOTE = []                    # the start-up's r diff lines - a list so the child can hand it back
+#   HIS 1203 *"if two div/pm rows trigger 1 minute apart, retain the first dataset and drop the second dataset"*, his
+#   answer *"Same base as 21:03 (Recommended)"*: a DIV/PM row RD_GAP_MIN or less after the DIV/PM row before it takes
+#   no tag and prints against the tag the kept row before it printed against. MINE: 30 s apart (ltf) counts, and the gap
+#   is read from the DIV/PM row before, kept or dropped - each pair is his two rows, so a run keeps only its first.
+#   RD_GAP_MIN is his knob, set below the knob import
+
+
+def rd_at(dp, t):
+    """HIS 1202/1203 per page row, the row whose r it is compared against (-1 none), by a forward loop on the rows.
+    A kept DIV/PM row prints against the tag before it, and its own r is the tag from the next row on (his 1202 seam).
+    A DIV/PM row RD_GAP_MIN minutes or less after the DIV/PM row before it is dropped: no tag, and it prints against the tag
+    the kept row before it printed against. dp: bool per row; t: each row's time in ms. -> (at, dropped rows)."""
+    at = np.empty(len(dp), np.int64)
+    tag = base = -1                     # the tag; the tag the last kept DIV/PM row printed against
+    last, nd = None, 0                  # the last DIV/PM row's time, kept or dropped
+    for i, (d, ti) in enumerate(zip(np.asarray(dp, bool).tolist(), np.asarray(t, np.int64).tolist())):
+        drop = d and last is not None and ti - last <= RD_GAP_MIN * 60000
+        at[i] = base if drop else tag
+        if d:
+            last = ti
+            if drop:
+                nd += 1
+            else:
+                base, tag = tag, i
+    return at, nd
+
+
+def r_diff(r10, at):
+    """HIS 1202 one line's r diff since the last DIV/PM row. r10: the line's printed r per page row x 10 (-32768 none);
+    at: per row, the last DIV/PM row before it (-1 none). -> int8 per row: (r10 - r10[at]) / 10 at 0 dp, half away
+    from zero (his "Round"), RD_NONE where there is no tag row, or no r on it or on the row."""
+    r10, at = np.asarray(r10, np.int64), np.asarray(at, np.int64)
+    tag = np.where(at >= 0, r10[np.maximum(at, 0)], -32768)
+    ok = (at >= 0) & (tag != -32768) & (r10 != -32768)
+    d = np.where(ok, r10 - tag, 0)
+    q = np.sign(d) * ((np.abs(d) + 5) // 10)
+    assert (np.abs(q) <= 127).all(), 'an r diff does not fit an int8'
+    return np.where(ok, q, RD_NONE).astype(np.int8)
 VW_NOTE = []                    # the start-up's VWAP lines, one per TF - a list so the child can hand it back
 #   HIS 1126 *"for ws1-6r, test for divergence using anchor-floater"* / *"add a row between up|dn and AW/TO for the
 #   output. the output will print DIV or PM (or blank)"* - docs/fdm3/fdm3_div.py has his words, his answers and the rule.
@@ -440,7 +496,7 @@ DIV_TFS = () if HTF else (1, 2, 3, 4, 5, 6)
 DIV_BYTES = len(DIV_TFS)
 DIV_NOTE = []                   # the start-up's DIV / PM lines - a list so the child can hand it back
 STRIDE = (len(LINES) + 2 * len(SUMS) + len(LINES) + len(SUMS) + VW_BYTES + RL_BYTES + DIV_BYTES
-          + len(LINES) + EV_BYTES + LG_BYTES + 3 + len(MNR_TOPS))      # bytes per row:
+          + len(LINES) + EV_BYTES + LG_BYTES + RD_BYTES + 3 + len(MNR_TOPS))      # bytes per row:
 #   the TO/AW codes, the TO/AW counts, the cross codes (HIS 1110: 1 X, 2 E, 3 both, on the row's target-side; +4 the
 #   line reads AW on this row and TO on the row before, HIS 1110 TO -> AW flip; +8 ws1 only, TO(exf) on this row and
 #   anything else on the row before, HIS 1113), per sum the count of its lines
@@ -584,6 +640,24 @@ LRG_AF = {}                     # HIS 1121 B: each as-found state's `lrg`, which
 CARRY_SHARED = [0]              # HIS 1121 B: bars where a carried +15 state was asserted equal to its as-found state
 CARRY_ROWS = [0]                # HIS 1121 B: rows where a carried +15 page state was asserted equal to the as-found page
 SMALL_MAX = int(_FKS.SMALL_TRADE_MAX_TOEXF)     # his `fdm3-small-trade-max-toexf`, 2 lines
+#   HIS 1203 *"make the div/pm separation value a {knob:1,'fdm3-min-divpm-update-gap'} minute(s)"*: the r diff's
+#   DIV/PM gap (rd_at), 1 minute
+RD_GAP_MIN = float(_FKS.MIN_DIVPM_UPDATE_GAP)
+assert RD_GAP_MIN >= 0, 'fdm3-min-divpm-update-gap is minutes, 0 or more'
+#   HIS 1204 *"modify the PREV and NEXT buttons.  they currently move to the next (per trade) div/pm pattern having >=3 DIV,
+#   which fdm3 is using to create a checkpoint."* / *"the '>=3 DIV' gate will now have a sibling gate that needs to be
+#   accessible from oracle's buttons:  when a div/pm row appears, count the number of fields that are >92 for a long trade,
+#   or <8 for a short trade."* / *"if the count is > {knob:5,'fdm3-divpm-gate2-count'}, then the row will be a
+#   `divpm-checkpoint`"*. His answers: the field is *"The r line's value after the | (82.6 in "-1 |82.6") on ws1..ws15.  (no
+#   g lines)"*; *"Yes, every DIV/PM row (Recommended)"* - a DIV/PM row the 1-minute gap drops is checked too; *"One pair,
+#   either gate"* - PREV / NEXT stop on a row that passes the >=3 DIV gate or this one. The page script does the search
+#   on the row bytes (the r line, O_RL, and the DIV / PM bytes, O_DIV); these go to it in /meta. MINE: > and < strict on the
+#   value as printed (1 dp, so on the r x 10 the row stores); the trade on screen sets the side; a line with no r does not count
+CP_COUNT = int(_FKS.DIVPM_GATE2_COUNT)          # his `fdm3-divpm-gate2-count`, fields
+CP_HI, CP_LO = 920, 80                          # his >92 long, <8 short, x 10 as the r line stores them
+CP_LINES = ['ws%d' % t for t in range(1, 16)]   # his ws1..ws15, no g lines
+assert CP_COUNT >= 0, 'fdm3-divpm-gate2-count is a count of fields, 0 or more'
+assert HTF or set(CP_LINES) <= set(LINES), 'a gate-2 line the page does not carry'
 #   HIS 1120: *"duplicate 8792 onto 8788, with one change: AW(inf) cells get the same 7 in-fence
 #   bands as TO(inf), and all 14 bands use emerging bars instead of closed-prev"*. THE r THE BAND
 #   READS is the banked knob INFENCE_READ: 'closed_prev' on the bank, 'emerging' on 8788 as an
@@ -1248,12 +1322,14 @@ def build():
         assert np.array_equal(_r1, R10['ws1']), 'the ws1r fdm3-last-good-r reads is not the ws1 cell\'s printed r'
     _s30 = LG.r_side(_r1)
     LGA = {}
+    T1P = {}                                     # per state, ws1's towards/away state at each 30 s row's print bar
     for off, fl, xre, _st in STATES:
         _sd = SIDES[(off, fl)][_p30]
         assert _sd[0] != 0 and (_sd == _sd[0]).all(), 'a two-trades state whose trade side changes'
         _t1 = _st[1] if not HTF else TA.run(_LN1, TRS[(off, fl)], FNC, _a1, FENCE_RESET_TO, xre, UNTAG, TALIFT)[0][1]
         _ex = TA.exf_mask(_LN1, 1, int(_sd[0]), FNC)[_p30]
-        LGA[(off, fl, xre)] = (np.asarray(_t1)[_p30] == TA.AW) & _ex
+        T1P[(off, fl, xre)] = np.asarray(_t1)[_p30]
+        LGA[(off, fl, xre)] = (T1P[(off, fl, xre)] == TA.AW) & _ex
     LGS = {}                                     # per state: (slots, the row holding each capture) - sameside, counterside
     del LG_NOTE[:]
     for off, fl, xre, _ in STATES:
@@ -1275,22 +1351,57 @@ def build():
                               int((_a & np.concatenate([[False], ~_a[:-1]])).sum()), len(_cap),
                               int((_s30[1:] != _s30[:-1]).sum()) + 1, int((_jb != LG.NEVER).sum()),
                               int((_ix[:, 0] >= 0).sum()), len(prt)))
-    DIVR = None                                  # HIS 1126 the DIV / PM line, per target-side, the same in every state
-    if DIV_BYTES:
-        import fdm3_div as DV
-        assert tuple(DV.TFS) == DIV_TFS, (DV.TFS, DIV_TFS)
-        assert R_USE is not None and ln.R_DIR == R_USE[0], 'the divergence read must be on the page\'s own r lines'
-        _dc = np.asarray(BT.prices()[0], float)
-        _dr = {t: np.asarray(ln.line('ws%dr' % t), float) for t in DIV_TFS}
-        DIVR, _anc, _res = DV.rows(int(first[0]), _rb, len(prt), _dr, _dc)
-        del DIV_NOTE[:]
-        DIV_NOTE.append('events: %d closed-prev ws1b crosses to ib (%d off the HIGH oob, %d off the LOW), each anchored on '
-                        'ws1r\'s same-side extreme since the 1-minute bar that closed oob'
-                        % (len(_anc), sum(a_[1] > 0 for a_ in _anc), sum(a_[1] < 0 for a_ in _anc)))
-        for t in DIV_TFS:
-            DIV_NOTE.append('ws%dr: short trade DIV %d PM %d, long trade DIV %d PM %d rows'
-                            % (t, int((DIVR[-1][t] == DV.DIV).sum()), int((DIVR[-1][t] == DV.PM).sum()),
-                               int((DIVR[1][t] == DV.DIV).sum()), int((DIVR[1][t] == DV.PM).sum())))
+    #   HIS 1126 the DIV / PM codes on the 30 s rows, per target-side, the same in every state. HIS 1202 on BOTH pages:
+    #   fdm3-ltf-oracle prints them (O_DIV) and tags its r diff on them; fdm3-htf-oracle prints none and tags its r diff
+    #   on the 1-minute row holding each - the same 30 s rows, ws1's state from the run above (checked equal to
+    #   fdm3-ltf-oracle's at 1201)
+    import fdm3_div as DV
+    assert not DIV_BYTES or tuple(DV.TFS) == DIV_TFS, (DV.TFS, DIV_TFS)
+    assert R_USE is not None and ln.R_DIR == R_USE[0], 'the divergence read must be on the page\'s own r lines'
+    assert (np.diff(_f30) == 6).all(), 'the 30 s rows have a gap'
+    _dc = np.asarray(BT.prices()[0], float)
+    _dr = {t: np.asarray(ln.line('ws%dr' % t), float) for t in DV.TFS}
+    DIVR, _anc, _res = DV.rows(int(_f30[0]), 6, len(_f30), _dr, _dc)
+    del DIV_NOTE[:]
+    DIV_NOTE.append('events: %d closed-prev ws1b crosses to ib (%d off the HIGH oob, %d off the LOW), each anchored on '
+                    'ws1r\'s same-side extreme since the 1-minute bar that closed oob'
+                    % (len(_anc), sum(a_[1] > 0 for a_ in _anc), sum(a_[1] < 0 for a_ in _anc)))
+    for t in DV.TFS:
+        DIV_NOTE.append('ws%dr: short trade DIV %d PM %d, long trade DIV %d PM %d rows'
+                        % (t, int((DIVR[-1][t] == DV.DIV).sum()), int((DIVR[-1][t] == DV.PM).sum()),
+                           int((DIVR[1][t] == DV.DIV).sum()), int((DIVR[1][t] == DV.PM).sum())))
+    #   HIS 1126 the second trigger, *"ws1 flipping to AW"*, on each state's own towards/away run, then the two joined
+    #   (DIV beats PM); per state {tf: code per 30 s row}. DPR per state: the page rows that are a DIV/PM row
+    DVC, DPR = {}, {}
+    _hold = (_f30 >= first[0]) & (_f30 < first[-1] + _rb)          # the 30 s rows inside the page's rows
+    _hr30 = np.full(len(_f30), -1, np.int64)
+    _hr30[_hold] = LG.holding_row(_f30[_hold], first, _rb)
+    assert (prt[_hr30[_hold]] >= _p30[_hold]).all(), 'a page row printing before the 30 s row it holds'
+    for off, fl, xre, _ in STATES:
+        _k = (off, fl, xre)
+        _sp30 = SIDES[(off, fl)][_p30]
+        _st1 = T1P[_k]
+        _aw, _fr, _ab, _ar = DV.aw_rows(_st1, _p30, _sp30, _dr, _dc, TA.TO, TA.AW)
+        assert np.array_equal(_fr, np.flatnonzero(((_st1[:-1] == TA.TO) & (_st1[1:] == TA.AW))
+                                                  & (_sp30[1:] != 0)) + 1), 'the AW trigger is not the page\'s +4 flip'
+        DVC[_k], _n1 = {}, 0
+        for t in DV.TFS:
+            _b = np.where(_sp30 < 0, DIVR[-1][t], np.where(_sp30 > 0, DIVR[1][t], 0)).astype(np.int8)
+            DVC[_k][t] = DV.combine(_b, _aw[t])
+            _n1 += int(((_b != 0) & (_aw[t] != 0)).sum())
+            if not off:
+                DIV_NOTE.append('flip %d ws%dr: %s trade %d AW flip anchors, DIV %d PM %d; with the ws1b events DIV %d '
+                                'PM %d rows' % (fl, t, 'short' if fl == 0 else 'long', len(_fr),
+                                                int((_aw[t] == DV.DIV).sum()), int((_aw[t] == DV.PM).sum()),
+                                                int((DVC[_k][t] == DV.DIV).sum()), int((DVC[_k][t] == DV.PM).sum())))
+        if not off:
+            DIV_NOTE.append('flip %d: cells where both triggers print, DIV beats PM: %d' % (fl, _n1))
+        _any30 = np.any([DVC[_k][t] != 0 for t in DV.TFS], 0)
+        DPR[_k] = np.zeros(len(prt), bool)
+        DPR[_k][_hr30[_any30 & _hold]] = True
+        if not HTF:
+            assert np.array_equal(DPR[_k], _any30), 'fdm3-ltf-oracle\'s rows are the 30 s rows'
+    del RD_NOTE[:]
     mats = {}
     for off, fl, xre, ST in STATES:
         if Q_COLS:                               # HIS 1127 each q column's state, under its own name
@@ -1401,23 +1512,11 @@ def build():
         cols.extend(VWC)                         # HIS 1124/1125 the VWAP columns, the same in every state
         cols.extend(RLC)                         # HIS 1125 the r line per ws{TF} column, the same in every state
         if DIV_BYTES:                            # HIS 1126 DIV / PM on the target-side: the short trade the LOW-side events
-            #   HIS 1126 the second trigger, *"ws1 flipping to AW"*, on THIS trade's towards/away run - so per state
-            _aw, _fr, _ab, _ar = DV.aw_rows(ST[1][prt], prt, sp, _dr, _dc, TA.TO, TA.AW)
-            assert np.array_equal(_fr, np.flatnonzero(((ST[1][prt][:-1] == TA.TO) & (ST[1][prt][1:] == TA.AW))
-                                                      & (sp[1:] != 0)) + 1), 'the AW trigger is not the page\'s +4 flip'
-            _n1 = 0
+            #   the codes built above per state on the 30 s rows, which are this page's rows; THIS trade's
+            #   towards/away run gives the second trigger, so per state
+            assert np.array_equal(sp, SIDES[(off, fl)][_p30]) and np.array_equal(ST[1][prt], T1P[(off, fl, xre)])
             for t in DIV_TFS:
-                _b = np.where(sp < 0, DIVR[-1][t], np.where(sp > 0, DIVR[1][t], 0)).astype(np.int8)
-                _c = DV.combine(_b, _aw[t])
-                _n1 += int(((_b != 0) & (_aw[t] != 0)).sum())
-                cols.append(_c)
-                if not off:
-                    DIV_NOTE.append('flip %d ws%dr: %s trade %d AW flip anchors, DIV %d PM %d; with the ws1b events DIV %d '
-                                    'PM %d rows' % (fl, t, 'short' if fl == 0 else 'long', len(_fr),
-                                                    int((_aw[t] == DV.DIV).sum()), int((_aw[t] == DV.PM).sum()),
-                                                    int((_c == DV.DIV).sum()), int((_c == DV.PM).sum())))
-            if not off:
-                DIV_NOTE.append('flip %d: cells where both triggers print, DIV beats PM: %d' % (fl, _n1))
+                cols.append(DVC[(off, fl, xre)][t])
         cols.extend(UD)                          # HIS 1118 the Mage's side of 50 per line, the same in every state
         for name in LINES:                       # HIS 1129 the extremum and the rows back to it, on this row's trade side
             _e, _n = EV.label(R10[name], EVT[name], sp)
@@ -1429,6 +1528,23 @@ def build():
             for _ix, _hr in LGS[(off, fl, xre)]:
                 _v = LG.values(_ix, _hr, R10[name])
                 cols += [np.ascontiguousarray(_v[:, q]).view(np.int8) for q in range(LG.SLOTS)]
+        #   HIS 1202 the r diff since the last DIV/PM row, on this row's trade: the tag row carried forward
+        #   HIS 1202 *"the div/pm rows are all printing diff +0.  move the seam one row forward, so that I can see the diff between this div/pm row vs the last div/pm row"*,
+        #   *"08-30 0701 data should show me the diff between 0657 and 0701"*: a row reads the last DIV/PM row BEFORE it,
+        #   so a DIV/PM row prints its diff against the one before, and its own r is the tag from the next row on
+        #   HIS 1203 two DIV/PM rows RD_GAP_MIN minutes or less apart: the later one keeps the earlier one's base, no tag (rd_at)
+        _dp = DPR[(off, fl, xre)]
+        _at, _nd = rd_at(_dp, ts[first])
+        assert (_at < np.arange(len(prt))).all(), 'a row reading a tag from itself or a later row'
+        for name in RD_LINES:
+            cols.append(r_diff(R10[name], _at))
+        if not off:
+            RD_NOTE.append('%s trade: DIV/PM rows %d of %d, the first %s, %d of them %g min or less after the one before '
+                           '(no tag, the earlier one\'s base); cells printing a diff %d of %d'
+                           % ('SHORT' if fl == 0 else 'LONG', int(_dp.sum()), len(prt),
+                              ln.U(first[int(np.argmax(_dp))]) if _dp.any() else 'none', _nd, RD_GAP_MIN,
+                              sum(int((r_diff(R10[n], _at) != RD_NONE).sum()) for n in RD_LINES),
+                              len(prt) * len(RD_LINES)))
         cols.append((sl & 0xFF).astype(np.uint8).view(np.int8))     # HIS 1115 SL%, the same in every state
         cols.append((sl >> 8).astype(np.int8))
         #   HIS 1119 `fdm3-small-trade` rides in bit 6 of the legMage byte - `lrg` set, `sml` clear
@@ -1512,7 +1628,8 @@ O_DIV = O_RL + RL_BYTES                         # HIS 1126 the DIV / PM byte per
 O_UD = O_DIV + DIV_BYTES                        # HIS 1118 the Mage's side of 50 per line (the HIS 1116 up/dn byte)
 O_EV = O_UD + len(LINES)                        # HIS 1129 the extremum and the rows back to it, 3 bytes per line
 O_LG = O_EV + EV_BYTES                          # HIS 1201 fdm3-last-good-r, 6 bytes per line: sameside 3, counterside 3
-O_SL = O_LG + LG_BYTES                          # HIS 1115 SL% x 100, an int16
+O_RD = O_LG + LG_BYTES                          # HIS 1202 the r diff since the last DIV/PM row, 1 byte per RD_LINES line
+O_SL = O_RD + RD_BYTES                          # HIS 1115 SL% x 100, an int16
 O_MNR = O_SL + 2                                # HIS 1119: one byte, the incoming leg's max Mage TF
 assert O_MNR + len(MNR_TOPS) + 1 == STRIDE, (O_MNR, STRIDE)
 
@@ -1521,7 +1638,7 @@ assert O_MNR + len(MNR_TOPS) + 1 == STRIDE, (O_MNR, STRIDE)
 #   the row matrices and the start-up counts and exits, so every array the start-up made goes back to the operating
 #   system with it. The child is a copy of this process, so it reads exactly what build() read here - every byte of
 #   every row is the same. MINE, structural: the fork, and a pipe rather than a file.
-_COUNTS = ('VW_NOTE', 'DIV_NOTE', 'LG_NOTE', 'IFP_REDN', 'IFP_ORGN', 'IFP_BARE', 'IFP_INF', 'IFP_EXFN', 'SMALL_ROWS', 'CARRY_SHARED', 'CARRY_ROWS')
+_COUNTS = ('VW_NOTE', 'DIV_NOTE', 'LG_NOTE', 'RD_NOTE', 'IFP_REDN', 'IFP_ORGN', 'IFP_BARE', 'IFP_INF', 'IFP_EXFN', 'SMALL_ROWS', 'CARRY_SHARED', 'CARRY_ROWS')
 
 
 def build_in_child():
@@ -1762,7 +1879,7 @@ META = json.dumps({
     'red4': list(RED4_TFS),                     # the lines the b9 colours read, HIS 1126 ws1..ws15 on fdm3-oracle
     #   HIS 1124 fdm3-htf-oracle: which page this is. htf 1 = no SL%, no legMage, no sums, no A buttons; the cross code's
     #   +64 is the orange b9 colour and +8 / +16 mark every column
-    'page': PAGE_MODE, 'htf': int(HTF), 'title': 'fdm3-htf-oracle' if HTF else 'fdm3-oracle', 'goto': 1,
+    'page': PAGE_MODE, 'htf': int(HTF), 'title': 'fdm3-htf-oracle' if HTF else 'fdm3-ltf-oracle', 'goto': 1,   # HIS 1202 *"rename fdm3-oracle to fdm3-ltf-oracle  (alias: ltf-oracle)"*, his answer *"Name + docs"*
     'talift': list(TALIFT) if TALIFT else 'v4',   # HIS 1120 towards/away's lift-off (tolerance, hold), or v4's pair
     'tacodes': ['', 'TO(inf)', 'AW(inf)', 'TO(exf)', 'AW(exf)', '-(inf)', '-(exf)'],
     #   HIS 1119: TWO KEYS FOR THE PRODUCER, on purpose.
@@ -1784,7 +1901,11 @@ META = json.dumps({
     'ev': O_EV, 'evreset': EV.RESET_TF,         # HIS 1129 the extremum block; HIS 1202 lines of this TF and up reset on its Mage
     'evside': 'Mage',                           # HIS 1201 the top line's 50 is the cell Mage's, not the r line's
     'lg': O_LG, 'lgslots': LG.SLOTS,            # HIS 1201 the fdm3-last-good-r block, 2 x lgslots bytes per line
+    'rd': O_RD, 'rdlines': RD_LINES, 'rdnone': RD_NONE,   # HIS 1202 the r diff since the last DIV/PM row, 1 byte per rdlines line
     'vw': O_VW, 'vwtfs': list(VW_TFS), 'vwlay': VW_LAY, 'vwn': VW_N,
+    #   HIS 1204 the gate-2 checkpoint, read by PREV / NEXT: the count, the two levels x 10, the lines' places in 'lines'
+    'cp': ({'n': CP_COUNT, 'hi': CP_HI, 'lo': CP_LO, 'lines': [LINES.index(n) for n in CP_LINES]}
+           if not HTF and DIV_BYTES and RL_BYTES and PIVOTS == 'two' else None),
     'div': O_DIV if DIV_BYTES else None, 'divtfs': list(DIV_TFS),   # HIS 1126 the DIV / PM byte per ws1..ws6     # HIS 1124/1125 where the VWAP block starts, its TFs, its layout
     'vwcell': 'wick' if VW_SWAP else 'wick_own',
     'rl': O_RL if RL_BYTES else None})          # HIS 1125 where the r line starts; None = no r line   # HIS 1125 the 1m-wick cells, l rows swapped or not; none = older
@@ -1873,7 +1994,7 @@ def page():
 
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>fdm3-oracle</title>
+<title>fdm3-ltf-oracle</title>
 <style>
 :root{--bg:#ffffff;--fg:#1d1d1f;--mut:#6e6e73;--line:#dcdce0;--hd:#f1f1f4;--zebra:#fafafb;--red:#d93025;--grn:#1e8e3e;
   --on:#ffffff;--sel:#1a73e8;--dis:#c4c4c8;--org:#d9650b;
@@ -1933,6 +2054,16 @@ body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.4 system-ui,-appl
      over DN 2hr. MINE: the 84 px and the labels   */
 .skip.d3 #div3p{display:block;grid-row:1;grid-column:3}
 .skip.d3 #div3n{display:block;grid-row:2;grid-column:3}
+/*   HIS 1204 his drawing 261204_oracle_button_move.png, on a page whose server sends the checkpoint gate (meta.cp): the jump
+     block moves left, right of the long / short button, and the A buttons and the info table go to the strip's right end,
+     the table under the A buttons and as wide as before. His answer *"One pair, either gate"*: PREV / NEXT checkpoint.
+     MINE: the trade button and the jump block top-aligned with the calendars, the trade button centred on the block's
+     height, the 18 px gaps, the right block at the strip's top, 104 px for PREV / NEXT checkpoint   */
+.nav{display:flex;align-items:center;gap:18px;align-self:flex-start}
+.nav .skip{margin-left:0;align-self:auto}
+.foot.mv .btns{margin-left:auto;align-items:flex-end}
+.foot.mv .btnrow{align-self:flex-end}
+.skip.d3.cp{grid-template-columns:76px 52px 104px}
 .box{flex:1 1 0;min-height:320px;border:1px solid var(--line);border-radius:6px;overflow-y:auto;overflow-x:hidden;position:relative;overflow-anchor:none}
 .inner{min-width:0}
 .hd,.row{display:grid;grid-template-columns:var(--gt);height:24px;align-items:center}
@@ -1966,6 +2097,11 @@ body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.4 system-ui,-appl
 /*   HIS 1201 a r line carrying D or P prints all in the DIV / PM line's green: his 1126 *"change the blue font to a bright
      neon green"* - #39ff14, MY pick of neon green. The separate DIV / PM line itself is gone since the 1202 bank   */
 .row div span.rv.dp{color:#39ff14}
+/*   HIS 1202 *"replace the ws16/22 column with a new DIV/PM column"*: two lines, D's over P's, one place per ws1..ws6;
+     *"the same green colouring will apply in the new DIV/PM column"*. MINE: a monospace font so the places line up,
+     ws1 on the left, the r line's size   */
+.row div.dpm span{font-weight:400;white-space:pre;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.row div.dpm.dp span{color:#39ff14}
 /*   HIS 1201 fdm3-last-good-r, two lines: *"the font will be reduced to the same size as the AW/TO line"* - 10px, the
      sameside line in the cell's own colour; *"the counterside line will use a blue font that is not bright, and contrasts
      well against both the grren and red backgrounds"*, then *"navy is too dark. try a sky blue color"* - #87ceeb, the
@@ -2020,13 +2156,14 @@ body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.4 system-ui,-appl
 <div class="btns"><div class="btnrow" id="btnrow"></div>
 <table class="info" id="info"><tr><td><span id="top">top row: -</span> <span id="held">cache: -</span>
 <span id="err"></span></td></tr>
-<tr><td id="what">fdm3-oracle - SL%, g15, g30, ws1 to ws15 and the ws16-22 sum, on 30 s rows, with towards/away, b9 and the r line</td></tr></table>
+<tr><td id="what">fdm3-ltf-oracle - SL%, g15, g30, ws1 to ws15 and DIV/PM, on 30 s rows, with towards/away, b9 and the r line</td></tr></table>
 </div>
 <div class="skip" id="skip"><button class="tog" id="up2">UP 2hr</button><button class="tog" id="mid">MID<br>DAY</button><button class="tog" id="dn2">DN 2hr</button><button class="tog" id="div3p">PREV &ge;3 DIV</button><button class="tog" id="div3n">NEXT &ge;3 DIV</button></div>
 </div>
 </div><script>
 let VDIFF = false, VSZ = 38;   // set from the meta before the rows are built (HIS 1126)
-let DIVJ = [];                  // HIS 1126 per line, its DIV / PM byte in the row, -1 none
+let RDJ = [];                   // HIS 1202 per line, its r diff byte in the row, -1 none
+let DPM = false;                // HIS 1202 this page draws the DIV/PM column (fdm3-ltf-oracle)
 let RH = 50;            // row height, px - three lines: the number, TO / AW, then the crosses (HIS 1110)
 const VWW = 104;        // px, 'ws5 vw pct' - its widest line, "lo u: -10.00" at 13px is 86 px; MINE
 const VDW = 150;        // px, 'ws5 vw diff' - three fixed 46 px columns; only a page built before HIS 1126 *"drop the ws5 vw diff column"*
@@ -2120,6 +2257,11 @@ function ensurePool(n) {
       }
       cells.push(d);
     }
+    let dpc = null;                     // HIS 1202 the DIV/PM column, in the ws16-22 sum's place: D's over P's
+    if (DPM) {
+      dpc = document.createElement('div'); dpc.t = document.createElement('span'); dpc.b = document.createElement('span');
+      dpc.append(dpc.t, dpc.b); el.appendChild(dpc);
+    }
     const vws = [];                     // HIS 1125 per TF: the pct cell (3 lines), and the diff cell on a page built before HIS 1126
     for (const _ of (meta.vwtfs || [])) {
       const v = document.createElement('div'); v.ls = [];
@@ -2133,7 +2275,7 @@ function ensurePool(n) {
       }
       vws.push([v, d]);
     }
-    body.appendChild(el); pool.push({el, cells, mcs, slc, vws, i: -1, ok: false});
+    body.appendChild(el); pool.push({el, cells, mcs, slc, vws, dpc, i: -1, ok: false});
   }
 }
 function draw() {
@@ -2181,18 +2323,24 @@ function draw() {
       p.slc.ta.textContent = NB; p.slc.xc.textContent = NB;
       p.slc.className = blk ? 'sl' : 'w';
     }
+    //   HIS 1202 a DIV/PM row: any of ws1..ws6 prints D or P on the row's trade, his answer *"Any D or P"*
+    let dpRow = false;
+    if (blk && meta.div != null) for (let j = 0; j < meta.divtfs.length; j++) if (blk[o + meta.div + j] !== 0) dpRow = true;
     for (let c = 0; c < NC; c++) {
       const d = p.cells[c + 1], sx = c === NL ? ' sx' : '';
       d.style.background = '';   // the pool reuses cells, so clear the last row's paint
       if (d.rv) {                       // HIS 1125 r, 1 dp
         const rt = !blk ? NB : (rb => rb === -32768 ? NB : (rb / 10).toFixed(1))(
             (blk[o + meta.rl + 2 * c + 1] << 8) | (blk[o + meta.rl + 2 * c] & 255));
-        //   HIS 1201 *"DIV and PM will be reduced to D and P"* / *"D/P will now print after the line values"* / *"when D and P
-        //   are printing, the full (value+D/P) line will print in the same green color"* - the DIV / PM line's green
-        const dj = DIVJ[c], dvb = blk && meta.div != null && dj >= 0 ? blk[o + meta.div + dj] : 0;
-        const dp = dvb === 1 ? 'D' : dvb === 2 ? 'P' : '';
-        d.rv.textContent = !dp ? rt : rt === NB ? dp : rt + ' ' + dp;
-        d.rv.className = dp ? 'rv dp' : 'rv';
+        //   HIS 1204 NAME `fdm3-divpm-r-diff`: the cell's second line
+        //   HIS 1202 the r diff since the last DIV/PM row, before the value - his format "+0 |64.1"; "-" before the first
+        //   DIV/PM row of the trade or with no r on the tag row (MINE)
+        //   every serving page carries the r diff since the 1204 switch, so the pre-1202 drawing (D / P after the value) is gone
+        const rj = RDJ[c];
+        d.rv.textContent = rj < 0 || !blk || rt === NB ? rt
+          : (v => (v === meta.rdnone ? '-' : (v >= 0 ? '+' : '') + v) + ' |' + rt)(blk[o + meta.rd + rj]);
+        //   HIS 1202 *"the existing green font will be applied to the r-values line, for every column in the row. ie, for g15 to ws15, the r-line value's will be painted green"*
+        d.rv.className = dpRow && DPM ? 'rv dp' : 'rv';
       }
       if (d.lg) {                       // HIS 1201 fdm3-last-good-r: the line's r, 0 dp, at the last 3 captures, oldest first
         const L = meta.lgslots, b0 = o + meta.lg + 2 * L * c;
@@ -2202,6 +2350,7 @@ function draw() {
       }
       if (!blk) { d.n.textContent = '·'; d.ta.textContent = NB; d.xc.textContent = NB; d.className = 'w' + sx; continue; }
       if (c < NL) {                     // a wsf line
+        //   HIS 1204 NAME `fdm3-r-extremum`: the cell's top line
         //   HIS 1129: the top row prints the extremum | the raw minutes since it - the high on a LONG trade, the low on a
         //   SHORT, 0 dp, then the rows back x the row's minutes, unrounded (his example 82|56; 56.5 on a 30 s row).
         //   255 / 65535 (no extremum yet, no value) print '-'
@@ -2259,6 +2408,18 @@ function draw() {
         const tx = blk[o + 2 * NL + 2 * (NC - NL) + (c - NL)];
         d.xc.textContent = tx > 0 ? 'TO(exf):' + tx : NB;
         d.xc.className = 's';
+      }
+    }
+    //   HIS 1202 *"the data will be presented in a 2 line format - the D's will be on the top row, and the P's will be on the bottom line. both lines will print a space if the other line is carrying a value"*,
+    //   his answer *"D on top"*: one place per ws1..ws6, ws1 first (MINE); a place with neither is a space on both lines
+    if (p.dpc) {
+      const c = p.dpc;
+      if (!blk) { c.t.textContent = '·'; c.b.textContent = NB; c.className = 'dpm sx w'; }
+      else {
+        let t = '', b = '';
+        for (let j = 0; j < meta.divtfs.length; j++) { const x = blk[o + meta.div + j]; t += x === 1 ? 'D' : ' '; b += x === 2 ? 'P' : ' '; }
+        c.t.textContent = t; c.b.textContent = b;
+        c.className = 'dpm sx' + (dpRow ? ' dp' : '');
       }
     }
     //   HIS 1125 the VWAP cells: % x 100 as int16, low byte first; -32768 is none. The short trade shows the lo values,
@@ -2361,27 +2522,29 @@ function buildCal() {
 async function init() {
   meta = await (await fetch('meta')).json();
   NL = meta.lines.length; NC = NL + meta.sums.length; NS = meta.stride; UD0 = meta.updn;
+  DPM = !meta.htf && meta.div != null && meta.rd != null;   // HIS 1202 the DIV/PM column; a page built before it has none
+  RDJ = meta.lines.map(n => (meta.rdlines || []).indexOf(n));
   [ALO, AHI] = meta.alock;   // HIS 1117: A is locked, the page only reports it
   const hd = document.getElementById('hd');
   //   HIS 1124 fdm3-htf-oracle: *"replace all columns except `ws1 time`"* - the time, then his 16 columns
   if (meta.title) { document.title = meta.title; document.getElementById('what').textContent = meta.htf
     ? 'fdm3-htf-oracle - ws20 to ws30, ws45, ws60, ws90, ws120, ws240, qws120, qws240 on 1-minute rows, with towards/away and b9'
-    : document.getElementById('what').textContent; }
+    : meta.title + ' - SL%, g15, g30, ws1 to ws15 and ' + (DPM ? 'DIV/PM' : 'the ws16-22 sum') + ', on 30 s rows, with towards/away, b9 and the r line'; }
   const NV = (meta.vwtfs || []).length;   // HIS 1124/1125 the VWAP columns, far right
   VDIFF = !!(meta.vwlay && meta.vwlay.raw != null);   // HIS 1126 the diff column is dropped; a page built before it still has one
   VSZ = meta.vwn || 38;                                 // bytes per VWAP TF; 38 on a page built before HIS 1126
   const heads = meta.htf ? ['ws1 time (UTC)'].concat(meta.lines, [].concat(...(meta.vwtfs || []).map(t => VDIFF ? ['ws' + t + ' vw pct', 'ws' + t + ' vw diff'] : ['ws' + t + ' vw pct'])))
-                         : ['ws1 time (UTC)', 'SL%'].concat(meta.lines, meta.mnrs, meta.sums);
+                         : ['ws1 time (UTC)', 'SL%'].concat(meta.lines, meta.mnrs, meta.sums, DPM ? ['DIV/PM'] : []);
   for (const h of heads) { const d = document.createElement('div'); d.textContent = h; hd.appendChild(d); }
   if (NV) hd.children[1 + NL].className = 'sx';
   if (!meta.htf) {                    // the left border on the first legMage column and the first sum - HIS 1127 either may be gone
     if (meta.mnrs.length) hd.children[NL + 2].className = 'sx';
     if (meta.sums.length) hd.children[NL + 2 + meta.mnrs.length].className = 'sx';
+    if (DPM) hd.children[NL + 2 + meta.mnrs.length + meta.sums.length].className = 'sx';
   }
   if (meta.rl != null || meta.div != null) { RH = 66; document.body.classList.add('rl4'); }
   if (meta.rl != null && (meta.div != null || meta.lg != null)) { RH = 82; document.body.classList.add('rl5'); }
   if (meta.rl != null && meta.lg != null && meta.lgslots != null) { RH = 98; document.body.classList.add('rl6'); }   // HIS 1201 top line, r, fdm3-last-good-r x 2, TO/AW, cross   // HIS 1201 fdm3-htf-oracle: up|dn's successor, r, fdm3-last-good-r, TO/AW, cross   // HIS 1127 five lines: up|dn, DIV / PM, r, TO/AW, cross   // HIS 1125 the r line, *"Taller rows"*; HIS 1126 DIV / PM
-  DIVJ = meta.lines.map(n => /^ws[0-9]+$/.test(String(n)) ? (meta.divtfs || []).indexOf(+String(n).slice(2)) : -1);   // per line, its DIV / PM byte, -1 none (HIS 1127 g15 / g30 have none)
   body.style.height = (meta.rows * RH) + 'px';
   //   HIS 1111: no sideways bar. The lines stay CW; the time column takes what is left, then M-no-rev and the
   //   sums give way together
@@ -2389,13 +2552,14 @@ async function init() {
   //   the box narrows by the two dropped columns, less the SL% column
   //   HIS 1117: the one wide M-no-rev column becomes two skinny ones
   const inner = box.firstElementChild;
-  const tw = meta.htf ? TW + NL * CW + NV * (VWW + (VDIFF ? VDW : 0)) : TW + SLW + NC * CW + meta.mnrs.length * MNRW;
+  const tw = meta.htf ? TW + NL * CW + NV * (VWW + (VDIFF ? VDW : 0)) : TW + SLW + NC * CW + meta.mnrs.length * MNRW + (DPM ? CW : 0);
   inner.style.setProperty('--gt', meta.htf ? 'minmax(' + TMIN + 'px,1fr) repeat(' + NL + ',' + CW + 'px)'
                           + (NV ? ' repeat(' + NV + ',' + VWW + 'px' + (VDIFF ? ' ' + VDW + 'px' : '') + ')' : '')
     : 'minmax(' + TMIN + 'px,1fr) ' + SLW + 'px repeat(' + NL + ',' + CW + 'px)'
       //   HIS 1127 legMage dropped: repeat(0, ...) is not valid CSS and voids the whole template, so an empty group is left out
       + (meta.mnrs.length ? ' repeat(' + meta.mnrs.length + ',' + MNRW + 'px)' : '')
-      + (NC - NL ? ' repeat(' + (NC - NL) + ',minmax(' + SMIN + 'px,' + CW + 'px))' : ''));
+      + (NC - NL ? ' repeat(' + (NC - NL) + ',minmax(' + SMIN + 'px,' + CW + 'px))' : '')
+      + (DPM ? ' minmax(' + SMIN + 'px,' + CW + 'px)' : ''));   // HIS 1202 the DIV/PM column, the sum's width
   //   after the body's height, so the vertical scrollbar is in the box's width
   document.querySelector('.wrap').style.maxWidth = (tw + box.offsetWidth - box.clientWidth + 32) + 'px';
   buildCal();
@@ -2472,6 +2636,18 @@ async function init() {
   //   widens from that width until its bottom is no lower than the calendars' bottom, or until it reaches the room right
   //   of the calendars. Between resizes it only ever widens, so the top row and cache text changing cannot shake it.
   //   8793 and 8794 keep his 1118 width alone. MINE: the 10 px step
+  //   HIS 1204 his drawing 261204_oracle_button_move.png (CSS .nav / .mv): on a page with the checkpoint gate the trade
+  //   button and the jump block sit right of the calendars and the A buttons go right; the table keeps its old width, the
+  //   A buttons' row plus the trade button (MINE)
+  const CPL = meta.cp != null && !meta.htf && meta.div != null && meta.lgslots != null;
+  if (CPL) {
+    const foot = document.querySelector('.foot'), nav = document.createElement('div');
+    nav.className = 'nav';
+    foot.insertBefore(nav, document.querySelector('.btns'));
+    nav.appendChild(fp);
+    nav.appendChild(document.getElementById('skip'));
+    foot.classList.add('mv');
+  }
   if (meta.htf) fitDeep = () => {
     const info = document.getElementById('info'), cal = document.getElementById('cal');
     const sk = document.getElementById('skip');   // HIS 1127 the jump buttons keep their place at the right end
@@ -2482,7 +2658,7 @@ async function init() {
     }
   };
   const fitInfo = () => {
-    const w = document.getElementById('btnrow').offsetWidth;
+    const w = document.getElementById('btnrow').offsetWidth + (CPL ? fp.offsetWidth + 6 : 0);   // 6 px, the row's gap
     if (w > 0) document.getElementById('info').style.width = w + 'px';
     fitDeep();
   };
@@ -2519,7 +2695,7 @@ async function init() {
   //   MINE: the search starts after the bottom row on screen (the row the last press put there, while the view is where
   //   that press left it), the port pairs; shown on a page with the fdm3-last-good-r block (so the live pages stay as
   //   they are until they switch)
-  const PEER = {8797: 8798, 8793: 8796}[+location.port];
+  const PEER = {8797: 8798, 8793: 8796, 8799: 8800}[+location.port];   // HIS 1204 build: 8799 / 8800, his pages untouched
   const hdH = () => document.getElementById('hd').offsetHeight;        // the sticky header above row 0
   const toBottom = r => { dir = 1; box.scrollTop = Math.max(0, hdH() + (r + 1) * RH - box.clientHeight);
                           lastTop = box.scrollTop; draw(); };
@@ -2546,8 +2722,24 @@ async function init() {
     fetch('http://' + location.hostname + ':' + PEER + '/goto?t=' + (meta.t0 + i * meta.step), {mode: 'no-cors'})
       .catch(() => { document.getElementById('err').textContent = 'htf-oracle ' + PEER + ' not reached'; });
   };
+  //   HIS 1204 *"the '>=3 DIV' gate will now have a sibling gate that needs to be accessible from oracle's buttons:  when a
+  //   div/pm row appears, count the number of fields that are >92 for a long trade, or <8 for a short trade."* / *"if the
+  //   count is > {knob:5,'fdm3-divpm-gate2-count'}, then the row will be a `divpm-checkpoint`"*, his answers: the fields
+  //   are the r values on ws1..ws15, no g lines; every DIV/PM row is checked, a row the 1-minute gap drops too; *"One
+  //   pair, either gate"*. On a page whose server sends meta.cp, a row is a stop when 3 or more of ws1..ws6 print D, OR
+  //   when any of ws1..ws6 prints D or P (his 1202 *"Any D or P"*) and more than meta.cp.n of the ws1..ws15 r print over
+  //   92 on the long trade, under 8 on the short. MINE: strict, on the value as printed (r x 10); no r does not count
+  const CP = CPL && meta.pivots === 'two' ? meta.cp : null;
+  const gate2 = (blk, o, long) => {
+    let k = 0;
+    for (const c of CP.lines) {
+      const rb = (blk[o + meta.rl + 2 * c + 1] << 8) | (blk[o + meta.rl + 2 * c] & 255);
+      if (rb !== -32768 && (long ? rb > CP.hi : rb < CP.lo)) k++;
+    }
+    return k > CP.n;
+  };
   const seek = async step => {                     // +1 NEXT, -1 PREV
-    const nd = meta.divtfs.length, st = OFF + ':' + FLIP + ':' + XRE;
+    const nd = meta.divtfs.length, st = OFF + ':' + FLIP + ':' + XRE, long = FLIP > 0;
     d3n.disabled = d3p.disabled = true;
     document.getElementById('err').textContent = '';
     try {
@@ -2558,16 +2750,16 @@ async function init() {
         const lo = b * BLOCK, hi = Math.min(meta.rows, lo + BLOCK) - 1;
         for (; i >= lo && i <= hi; i += step) {
           const o = (i % BLOCK) * NS;
-          let n = 0;
-          for (let j = 0; j < nd; j++) if (blk[o + meta.div + j] === 1) n++;
-          if (n >= 3) {
+          let n = 0, dp = false;
+          for (let j = 0; j < nd; j++) { const v = blk[o + meta.div + j]; if (v === 1) n++; if (v !== 0) dp = true; }
+          if (n >= 3 || (CP && dp && gate2(blk, o, long))) {
             mark(i); divAt = i; divTop = box.scrollTop;
             toPeer(i);
             return;
           }
         }
       }
-      document.getElementById('err').textContent = 'no row with 3 or more DIVs ' + (step > 0 ? 'after' : 'before') + ' the bottom row';
+      document.getElementById('err').textContent = (CP ? 'no checkpoint row ' : 'no row with 3 or more DIVs ') + (step > 0 ? 'after' : 'before') + ' the bottom row';
     } catch (e) {
       document.getElementById('err').textContent = 'DIV search failed: ' + e.message;
     } finally { d3n.disabled = d3p.disabled = false; }
@@ -2588,8 +2780,16 @@ async function init() {
   if (!meta.htf && meta.div != null && meta.lgslots != null) {
     document.getElementById('skip').classList.add('d3');
     const fol = PEER ? ' - htf-oracle ' + PEER + ' follows' : '';
-    d3n.title = 'the next row where 3 or more of ws1..ws6 print D, to the bottom, highlighted' + fol + ' (alt-n)';
-    d3p.title = 'the previous row where 3 or more of ws1..ws6 print D, to the bottom, highlighted' + fol + ' (alt-p)';
+    //   HIS 1204 his answer *"One pair, either gate"*: the labels PREV / NEXT checkpoint, from the drawing he picked
+    const what = CP ? 'checkpoint row: 3 or more of ws1..ws6 print D, or any of ws1..ws6 prints D or P and more than ' + CP.n
+                      + ' of ws1..ws15 r print over ' + (CP.hi / 10) + ' (long) / under ' + (CP.lo / 10) + ' (short)'
+                    : 'row where 3 or more of ws1..ws6 print D';
+    if (CP) {
+      d3p.textContent = 'PREV checkpoint'; d3n.textContent = 'NEXT checkpoint';
+      document.getElementById('skip').classList.add('cp');
+    }
+    d3n.title = 'the next ' + what + ', to the bottom, highlighted' + fol + ' (alt-n)';
+    d3p.title = 'the previous ' + what + ', to the bottom, highlighted' + fol + ' (alt-p)';
     d3n.onclick = () => seek(1);
     d3p.onclick = () => seek(-1);
     //   HIS 1202 *"can you assign alt-p and alt-n to the PREV and NEXT buttons?"* - alt-p presses PREV >=3 DIV, alt-n
@@ -2626,6 +2826,22 @@ async function init() {
     //   sends it to the htf page as the DIV buttons do - its minute's row at the bottom, highlighted. MINE: a click that
     //   clears the highlight sends nothing
     if (sel >= 0) toPeer(sel);
+  });
+  //   HIS 1202 *"can you capture the up and down arrows (alt or raw) to move the highlighted row in jumps of 1 minute?"*
+  //   - up / down (with or without alt) moves the highlight 1 minute earlier / later: 2 rows on fdm3-oracle's 30 s rows,
+  //   1 on fdm3-htf-oracle's 60 s rows; the browser's own scroll on those keys is stopped. MINE: the row goes to the
+  //   bottom, highlighted, as the DIV buttons put theirs; with no row highlighted the move starts from the bottom row on
+  //   screen; it stops at the tape's first and last rows; on fdm3-oracle the htf page follows, as a click
+  const MIN_ROWS = Math.max(1, Math.round(60000 / meta.step));
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const d = e.code === 'ArrowUp' ? -1 : e.code === 'ArrowDown' ? 1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const from = sel >= 0 ? sel : Math.min(meta.rows - 1, Math.max(0, bottomRow()));
+    const r = Math.min(meta.rows - 1, Math.max(0, from + d * MIN_ROWS));
+    mark(r);
+    toPeer(r);
   });
   window.addEventListener('resize', schedule);
   evict();
@@ -2675,6 +2891,8 @@ if __name__ == '__main__':
         print('HIS 1126 DIV / PM %s' % _n)
     for _n in LG_NOTE:
         print('HIS 1201 fdm3-last-good-r %s' % _n)
+    for _n in RD_NOTE:
+        print('HIS 1202 r diff since the last DIV/PM row (%s) %s' % (', '.join(RD_LINES), _n))
     #   HIS 1117: with r-pred off there is no r-pred byte in the row, so the 1110 count of its
     #   -1/+1 cells on an AW line cannot be taken from the page any more. The 1109 control above
     #   still checks the producer on its own minute grid.

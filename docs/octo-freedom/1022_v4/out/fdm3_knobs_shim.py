@@ -15,6 +15,8 @@ import fdm3_knobs as _FK                                    # noqa: E402
 
 OOB_JUMP = int(_FK.ORAC_OOB_JUMP)
 SMALL_TRADE_MAX_TOEXF = int(_FK.SMALL_TRADE_MAX_TOEXF)    # HIS 1119 `fdm3-small-trade-max-toexf`
+MIN_DIVPM_UPDATE_GAP = float(_FK.MIN_DIVPM_UPDATE_GAP)   # HIS 1203 `fdm3-min-divpm-update-gap`, minutes
+DIVPM_GATE2_COUNT = int(_FK.DIVPM_GATE2_COUNT)            # HIS 1204 `fdm3-divpm-gate2-count`, fields
 INFENCE_READ = str(_FK.INFENCE_READ)                     # HIS 1120: the r the in-fence power band reads
 INFENCE_EDGES = tuple(float(v) for v in _FK.INFENCE_EDGES)   # HIS 1119 band edges; HIS 1121 +4/-4 adds 8 and 92 on 8793
 RED4_TFS = tuple(range(int(str(_FK.RED4_LINES).split('-')[0]), int(str(_FK.RED4_LINES).split('-')[1]) + 1))   # HIS 1122

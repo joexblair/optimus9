@@ -17,6 +17,22 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 STYLE = HERE.parent / 'joes-convo-style.md'
 
+#   HIS 1204 *"this should be in your submit hook"*, on my 1203 promise to watch for a page's ready line after every
+#   start and tell him right away. The 1203 slip: a page's process never ends, so its background task never notified
+#   me, and he waited an hour to hear that 8797 / 8798 were up
+PAGES = '\n'.join([
+    '',
+    '# Page starts and stops (Joe 1203 / 1204)',
+    '',
+    '- AFTER EVERY PAGE START, live or test: arm Monitor on that page\'s log for its "open http://" line, and tell',
+    '  Joe the moment it prints - the port, when it started, when it was up, the start-up seconds. A page\'s',
+    '  process never ends, so its background task never notifies; without the Monitor nothing tells me.',
+    '- ASK BEFORE STOPPING ANY PAGE: the live pair 8793 / 8796, AND any test page he is reading (he said 1203',
+    '  *"I\'m using 8797 and 8798 presently.  stopping the app has broken my work"*). A new build starts on',
+    '  spare ports and the pages he reads keep running.',
+    '',
+])
+
 
 def _jargon():
     """jargon-check.py as a module. Its name has a dash, so importlib does the loading."""
@@ -64,6 +80,7 @@ def main():
             'gloss it in the same sentence.',
             '',
         ]))
+    out.append(PAGES)
     print(json.dumps({'hookSpecificOutput': {
         'hookEventName': 'UserPromptSubmit',
         'additionalContext': '\n'.join(out)}}))
