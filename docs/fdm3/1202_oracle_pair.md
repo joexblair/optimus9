@@ -8,8 +8,9 @@ together, and every knob behind them — the ones with a name in the code and th
 2026-12-04 at his *"build it on the prod ports and make it the machine"*. Each cell prints six lines: `fdm3-r-extremum`
 on top, `fdm3-divpm-r-diff` under it (his 1204 names), the two `fdm3-last-good-r` lines, TO/AW and the cross. A DIV/PM
 column on 8793 prints the D's and P's of ws1..ws6. Two buttons on 8793 step to the previous / next `divpm-checkpoint`:
-a row with 3 or more DIVs, or a DIV/PM row where more than `fdm3-divpm-gate2-count` (5) of ws1..ws15 print an r over
-92 (long trade) / under 8 (short trade). 8796 follows 8793's buttons, its row clicks and its trade.
+a row with 3 or more DIVs, or (since 2026-12-05 20:58) a DIV/PM row where at least `fdm3-cp-892-override-count` (5) of
+ws4..ws15 + ws20..ws30 print an r over 100 - `fdm3-cp-892-override-fence` (92, long trade) / under it (8, short trade) -
+the 1204 gate 2 (more than 5 of ws1..ws15) is gone. 8796 follows 8793's buttons, its row clicks and its trade.
 
 Words in *"..."* are his, from [his_words.md](../octo-freedom/his_words.md). A rule marked MINE is my reading, not his,
 until he rules on it.
@@ -20,15 +21,23 @@ until he rules on it.
 
 | page | port | rows | launch (cwd `docs/octo-freedom/1022_v4`) | serving since |
 |---|---|---|---|---|
-| fdm3-ltf-oracle | 8793 | 272,159 rows of 30 s | `python3 -u out/fdm3_oracle.py 8793` | 2026-12-04 17:25:20, from its row cache in 1.3 s (built on spare port 8801 in 2,014.7 s while the old 8793 served) |
-| fdm3-htf-oracle | 8796 | 136,079 rows of 60 s | `FDM3_VW_SWAP=0 python3 -u out/fdm3_htf_oracle.py 8796` | 2026-12-04 17:25:20, from its row cache in 0.8 s (built on spare port 8802 in 764.2 s) |
+| fdm3-ltf-oracle | 8793 | 272,159 rows of 30 s | `python3 -u out/fdm3_oracle.py 8793` | 2026-12-06 00:57:09 (the RSI top line, his 1206 *"switch 8793 /8796 to the RSI top line build"*), from its row cache in 0.9 s (built on spare port 8801 in 2,279.1 s); before it, 2026-12-05 20:58:47 (the ex-8/92 checkpoint) |
+| fdm3-htf-oracle | 8796 | 136,079 rows of 60 s | `FDM3_VW_SWAP=0 python3 -u out/fdm3_htf_oracle.py 8796` | 2026-12-06 00:57:09 (the RSI top line), from its row cache in 0.8 s (built on spare port 8802 in 866.2 s); before it, 2026-12-04 17:25:20 |
 
 - His 1204 *"build it on the prod ports and make it the machine"*: both pages dark from 2026-12-04 17:25:14 to 17:25:20.
+- His 1205 *"switch 8793"*: 8793 dark from 2026-12-05 20:58:40 to about 20:58:47; 8796 not restarted (8800, built on the
+  same knobs, served 0 differing bytes against it, both trades). 8793's rows equal 8799's, every byte of both trades
+  (stride 263: the two ex-8/92 count bytes, long then short), and no meta key differs.
+- His 1206 *"switch 8793 /8796 to the RSI top line build"*: both pages dark from 2026-12-06 00:56:55 to 00:57:09. Every
+  served byte equals the test pair (8793 = 8801, 8796 = 8802), both trades, no meta key differs; stride 280 / 316. On the
+  test pair before the switch: every byte outside the top line equal to the 1205 pages, both trades; the top line equal to
+  a second construction (raw RSI at the print bar - 1, the served cell paint) on all 4,626,703 / 2,449,422 cells per trade.
+  8801 / 8802 and 8799 / 8800 (the 1204 top line) still serve.
 - Both read their rows from `optimus9/orchestration/.rpl_cache/fdm3_rows/<settings>` (8793 `b84404017bb9f555`, 8796
-  `53d5bd33756445af`) when nothing they read has changed. `FDM3_ROWS_CHECK=1` before a launch says whether it will.
-- 8793's rows equal 8799's and 8801's, 8796's equal 8800's and 8802's, every byte of both trades, and no meta key differs.
-- Spare ports 8801 / 8802 are stopped. Test pairs 8797 / 8798 (1203, no checkpoint buttons) and 8799 / 8800 (1204, the
-  pair he checked) still serve.
+  `53d5bd33756445af`, both since 2026-12-06) when nothing they read has changed. `FDM3_ROWS_CHECK=1` before a launch says whether it will.
+- 1204: 8793's rows equalled 8799's and 8801's, 8796's 8800's and 8802's. Spare ports 8801 / 8802 stopped; test pairs
+  8797 / 8798 and 8799 / 8800 stopped 2026-12-05 00:01, his *"8793 and 8796 are now my prod.  the others can be shut down"*.
+- 1205: 8799 / 8800 started again 2026-12-05 17:27:29 for the ex-8/92 build; still serving after the switch.
 - The page script no longer draws the pre-1202 r line (D / P after the value): every serving page sends the r diff.
 
 ---
@@ -37,7 +46,7 @@ until he rules on it.
 
 | line | prints | his words | home |
 |---|---|---|---|
-| 1 `fdm3-r-extremum` (top line) | the high (LONG) / low (SHORT) of the r line since the cell Mage last crossed 50, 0 dp \| the raw minutes since it | 1129 *"for each cell, for a long trade, print the high extremum before the row. for a short trade, print the low extremum  (0dp)"*, *"replace velocity with raw minutes"*; 1201 *"now, it will reset when ws{TF}Mage crosses 50"*; 1202 ws15Mage on lines of 15 minutes or more (section 2) | [fdm3_extremum.py](fdm3_extremum.py) |
+| 1 `fdm3-r-extremum` (top line) | the RSI under the cell's r line, 2 dp \| the rows since the count last reset (section 2) | 1205 *"the row's new text will print the rsi augmentation, and the "bars since last extreme was printed""*, *"use C"* | [fdm3_extremum.py](fdm3_extremum.py), [fdm3_rsi_cache.py](fdm3_rsi_cache.py) |
 | 2 `fdm3-divpm-r-diff` (the r line) | the r diff since the last kept DIV/PM row, 0 dp with its sign, then \| and the cell's ws{TF}r, 1 dp, grey - "+0 \|64.1"; the diff on ws2..ws15 of fdm3-ltf-oracle (g15, g30 and ws1 print the r alone) and on every line of fdm3-htf-oracle; on a DIV/PM row the line is green on every column (section 3) | 1125: the line values above the TO/AW line, in grey; 1202 *"for each r-line from ws2-ws15 in ltf-oracle, and for all htf lines, a new mech will be created to show the r-value diff since the last DIV/PM row"* / *"the existing green font will be applied to the r-values line, for every column in the row. ie, for g15 to ws15, the r-line value's will be painted green"*; 1203 the 1-minute gap | fdm3_oracle.py `rd_at`, `r_diff`; DIV / PM from [fdm3_div.py](fdm3_div.py) |
 | 3 counterside (sky blue) | the cell's r, 0 dp, at the opposing trade's last 3 ws1 AW(exf) captures, oldest first | 1201 second idea; *"navy is too dark. try a sky blue color"*; *"swap the lines: sameside will be the bottom line, counter on the top line"* | [fdm3_last_good_r.py](fdm3_last_good_r.py) |
 | 4 sameside | the same at the row's own trade's last 3 captures | 1201 second idea | [fdm3_last_good_r.py](fdm3_last_good_r.py) |
@@ -52,19 +61,27 @@ His 1204 names, *"your naming picks are good 🙏🏻 formalise them both"*: lin
 
 ---
 
-## 2. `fdm3-r-extremum` — the top line, extremum | minutes (1129, 1201, 1202)
+## 2. `fdm3-r-extremum` — the top line, RSI | count (1205, 1206)
+
+His 1205 *"we can augment the top line data using the stoch rsi line's rsi values, which will give us the precision we
+need to target the market's peaks and troughs"* / *"we'll update the top row for both ltf and htf oracle"*, his ws20
+example *"1845 90.38|1 1846 89.68|2 1847 89.27|3 1848 89.38|1"*. Live on 8793 / 8796 since 2026-12-06 00:57:09.
 
 | rule | value | whose |
 |---|---|---|
-| the pivot | 50 | his 1129 *"using 50 as the pivot"* |
-| the side of each row | the cell Mage (the emerging ws{TF}Mage at the row's print bar, the one that paints the cell) against 50 | his 1201 answer, the cell Mage (until 1201 the r line's own side) |
-| the side on a line of 15 minutes or more | ws15Mage at the row's print bar against 50: every 8796 column (qws120 30 min, qws240 60 min included) and ws15 on 8793; g15, g30 and ws1..ws14 keep their own cell Mage | his 1202 *"instead of per-TF, now all lines >=15 will reset when ws15Mage crosses 50 (same logic, different trigger)"*, his answer *"Every line"* |
-| a cross | starts the new high or low on the cross row itself, on every line of both pages | his 1202 *"remove the 10 row dwell"* |
-| a Mage of exactly 50.00 | keeps the side of the row before it | his 1129 *"Keep the last side"* (said of the r line; carried to the Mage at 1201) |
-| the values | the printed 1-dp r line | his 1129 *"Printed 1-dp values"* |
-| a tie | the later row | his 1129 example: 81.7 at 06:40:30, 06:46:30 and 06:47:00, he took 06:47:00 |
-| the tags | kept out of the line cache, one home | his 1129 *"keep the tags out of the line cache"* |
-| the label | LONG prints the high, SHORT the low; value 0 dp \| rows back x the row's seconds / 60, unrounded (56.5 on a 30 s row) | his 1129 example (ws10 at 2026-09-03 07:43, 81.7 at 06:47) with his *"replace velocity with raw minutes"* prints 82\|56; font white, size unchanged (*"retain the white font"*) |
+| the value | the RSI under the cell's r line - `rsi_d` of his 1108 pin reader, at the r config the line's own r is built on (6,6,9; qws120 / qws240 24,24,36) - 2 dp, trailing zeros dropped ("89.6") | his 1205 *"using 2dp"*; his example *"88.5"* for the zeros |
+| the read | the bar the row's r line reads: the last 5 s bar of the last closed 30 s slot (x:25 / x:55), so the value cannot change after it prints | his 1205 *"which ever prints earliest, so long as it's a secured value"* |
+| the count | 1 on a row whose RSI is higher (LONG) / lower (SHORT) than the row before's at 2 dp; equal is not higher; any other row on the trade's side is the row before's count + 1 | his 1205 *"the count will reset to 1 only when a higher (for long, lower for short) rsi value prints"*, *"higher than what? the row before"* |
+| the reset | the row the side crosses onto the trade's side prints 1; on the other side the count keeps growing until the next cross | his 1205 *"I think we still need the reset process"*, *"use C"* |
+| the side of each row | the cell Mage (the emerging ws{TF}Mage at the row's print bar) against 50; a line of 15 minutes or more reads ws15Mage (every 8796 column, ws15 on 8793) | his 1201, 1202 |
+| a Mage of exactly 50.00 | keeps the side of the row before it | his 1129 *"Keep the last side"* |
+| the count's unit | the page's rows: 30 s on 8793, 1 minute on 8796 | MINE, stated 1205 before his *"use C"* |
+| '-' | no count yet (before the line's first row on the trade's side), or no RSI value | MINE |
+| the bytes | 4 per line: RSI x 100 and the count, each a uint16, 65535 none | MINE |
+
+The RSI store: [fdm3_rsi_cache.py](fdm3_rsi_cache.py), 35 columns built in one Jig in 25.8 s, each column's r line from
+the same Jig equal to the one the page reads (max diff 0). Rule #6 of his voting sheet's rules 1-6 walk (README, the
+walk knobs) reads this line on ws20..ws29: a line counts when it prints {value}|1.
 
 ---
 
@@ -183,7 +200,7 @@ the row it finds, like a click does?  yes please"*.
 | 3 or more D | 3,897 (3,698 runs, the longest 2 rows) | 3,815 (3,614 runs, the longest 3 rows) |
 | 3 or more D or P (not used) | 11,260 | 10,809 |
 
-### 5b. Gate 2, and the buttons as PREV / NEXT checkpoint (1204; built on 8799 / 8800, the machine since 2026-12-04)
+### 5b. Gate 2, and the buttons as PREV / NEXT checkpoint (1204; the machine 2026-12-04 to 2026-12-05 20:58 - REPLACED by 5c)
 
 His words: *"modify the PREV and NEXT buttons.  they currently move to the next (per trade) div/pm pattern having >=3
 DIV, which fdm3 is using to create a checkpoint."*, *"the '>=3 DIV' gate will now have a sibling gate that needs to be
@@ -206,6 +223,7 @@ row (Recommended)"*, *"One pair, either gate"*.
 | the keys, the search, where the row goes, the htf page follows | as the >=3 DIV buttons (above, and section 6) | his 1202 rules, carried |
 | the layout (his drawing) | the long / short button and the jump block (UP 2hr / DN 2hr, MID DAY, PREV / NEXT) right of the calendars; the A buttons and the info table at the strip's right end, the table under the A buttons, as wide as before | his drawing; the alignments, gaps and the table's width MINE |
 | which pages | a page whose server sends `meta.cp` (8793 and 8799); a page started before 1204 (8797) keeps the >=3 DIV buttons and its old layout on reload | MINE: the page script is shared and re-read on every load |
+| since 2026-12-05 20:58 | section 5c replaces this gate on 8793 | his 1205 *"switch 8793"* |
 
 | rows the buttons land on (cp_check.py on the served rows; the page's own search code run on the same bytes: 0 rows differ) | SHORT trade | LONG trade |
 |---|---|---|
@@ -214,6 +232,34 @@ row (Recommended)"*, *"One pair, either gate"*.
 | gate 2 | 537 | 424 |
 | both gates | 421 | 293 |
 | stops, either gate | 4,013 | 3,946 |
+
+### 5c. The ex-8/92 checkpoint (1205; built on 8799 / 8800, LIVE on 8793 since 2026-12-05 20:58:47)
+
+His words: *"the " at least 5 lines of ws4-15 + ws20-30 printing..." rule:  it replaces the existing "more then 5 of
+ws1-15...""*, *"let's make the rule ex 8/92 (to honour the existing rule's intent). {knob:5, 'fdm3-cp-892-override-count'}
+and (100 - {knob:8,'fdm3-cp-892-override-fence'}).  note the standard fence knob format"*, *"yes, build the ex-8/92
+checkpoint on a spare port"*, *"switch 8793"*.
+
+| rule | value | whose |
+|---|---|---|
+| a stop | a row with 3 or more D on ws1..ws6, OR a DIV/PM row passing the count below | his rule #3 on the voting sheet |
+| the lines | ws4..ws15 r as 8793 prints it, + ws20..ws30 r as 8796 prints it | his |
+| the count | at least `fdm3-cp-892-override-count` (5) lines over 100 - `fdm3-cp-892-override-fence` (92) on the long trade, under it (8) on the short; strict, on the printed r x 10 | his; strict MINE, as gate 2 |
+| the htf row read | the last 1-minute row printed at or before the ltf row (the minute seam) - causal; asserted | MINE |
+| where it lives | two bytes per row (long, short), the same in every state; `meta.cp` = {n, o, fence, ltf, htf} | MINE |
+
+| checks before the switch (2026-12-05) | result |
+|---|---|
+| 8800 against 8796, every byte, both trades | 0 differ |
+| 8799 against 8793, every byte but the 2 count bytes, both trades | 0 differ |
+| the count bytes against a recount from 8799's ws4..15 + 8800's printed ws20..30 | 0 differ, both sides, both trades |
+| LONG checkpoints 2026-08-29..08-31 against his voting sheet's | 119 = 119, the same rows |
+| 8793 after the switch against 8799 | 0 bytes differ, both trades; no meta key differs |
+
+| checkpoints on the whole tape | 1204 gate 2 | ex-8/92 | in both | gate 2 only | ex-8/92 only |
+|---|---|---|---|---|---|
+| LONG | 3,946 | 4,119 | 3,936 | 10 | 183 |
+| SHORT | 4,013 | 4,314 | 4,006 | 7 | 308 |
 
 ---
 
@@ -248,15 +294,15 @@ value is fixed in the file named.
 | # | knob | value | kind | where | whose | moving it changes |
 |---|---|---|---|---|---|---|
 | 1 | `RESET_TF` | 15 minutes | identified | fdm3_extremum.py `RESET_TF`, `reset_tf` | his 1202 ">=15", "ws15Mage" | which lines reset on ws15Mage |
-| 2 | `P50` (top line pivot) | 50.0 | identified | fdm3_extremum.py | his 1129 | the top line's sides |
+| 2 | the top line's pivot | 50.00 on the Mage | sublime | `EV.mage_side` | his 1129, carried to the Mage at 1201 | the top line's sides |
 | 3 | the top line's side source | the cell Mage at the print bar; ws15Mage's at the print bar on a line of `RESET_TF` minutes or more | sublime | fdm3_oracle.py `MGS`, `EVS` -> `EV.walk` | his 1201, 1202 | every top-line reset |
 | 4 | a Mage of exactly 50.00 | keeps the last side | sublime | `EV.mage_side` (0) | his 1129 rule, carried to the Mage | rare resets |
-| 5 | a row with no Mage or no r | skipped: neither starts nor ends a stretch | sublime | `EV.walk` | MINE | warm-up rows |
-| 6 | a new run's tag | starts from the run's own rows, its cross row included | sublime | `EV.walk` | MINE | the first value of each stretch |
-| 7 | a tie | the later row | sublime | `EV.walk` (`>=` / `<=`) | his 1129 example | the minutes on ties |
-| 8 | the tags as they stood BEFORE the row | the row itself is not in its own tag | sublime | `EV.walk` | MINE | no tag on its own row |
-| 9 | 0 dp | half up from the printed 1 dp (`(x10 + 5) // 10`) | sublime | fdm3_extremum.py, fdm3_last_good_r.py | MINE (the page's toFixed) | values ending .5 |
-| 10 | the minutes | rows back x row seconds / 60, unrounded | identified | the page script (`meta.step`) | his "raw minutes" | - |
+| 5 | the RSI read | the x:25 / x:55 bar (the r line's closed 30 s seam) | sublime | fdm3_oracle.py (`CP.series` at `IFP_SEAM_S`) | his 1205 "secured value" | every RSI on the top line |
+| 6 | the RSI's 2 dp | half up, as an int x 100 | sublime | `EV.rsi100` | his 1205 "2dp"; half up MINE | the count on near-equal rows |
+| 7 | equal at 2 dp | not higher / lower: the count goes on | sublime | `EV.walk` (`>` / `<`) | his 1205 "higher" | the count on equal rows |
+| 8 | the other side of 50 | the count keeps growing | sublime | `EV.walk` | his 1205 "use C" | the count off the trade's side |
+| 9 | 0 dp (fdm3-last-good-r) | half up from the printed 1 dp (`(x10 + 5) // 10`) | sublime | fdm3_last_good_r.py | MINE (the page's toFixed) | values ending .5 |
+| 10 | the count's unit | rows of the page | identified | the page script | MINE, stated 1205 | - |
 | 11 | the r line | ws{TF}r 6,6,9, closed-prev 30 s seam, 1 dp | identified | `ORACLE_R_CFG`, `INFENCE_READ` | his 1121 / 1122 / 1125 | every r value on every line |
 | 12 | the DIV/PM row colour | #39ff14, the r line of every column on a DIV/PM row | identified | page CSS `span.rv.dp`, page script `dpRow` | his 1202 "for g15 to ws15"; the hex MINE (1126) | - |
 | 13 | D / P lines | ws1..ws6 | identified | `DIV_TFS` | his 1126 | which cells print D / P |
@@ -340,6 +386,8 @@ value is fixed in the file named.
 | `/goto` | read, set, a trade outside 0 / 1 ignored, `Access-Control-Allow-Origin: *` |
 | the top line against a separate forward loop on the served r line and Mage paint (1202 ws15Mage reset) | 8797: 0 of 4,626,703 cells off; 8798: 0 of 2,449,422 |
 | every byte outside the top line against the pages before 1202 | equal on both trades, both pages |
+| 1206 RSI top line: every byte outside it against the 1205 pages; it against a second construction | 0 bytes off; 0 of 4,626,703 (8801) / 2,449,422 (8802) cells off per trade |
+| 1206 switch: live 8793 against 8801, live 8796 against 8802 | 0 bytes differ on each trade; no meta key differs |
 | live 8793 against 8797, live 8796 against 8798 (1202 switch) | 0 of 68,039,750 / 0 of 38,102,120 bytes differ on each trade; no meta key differs |
 | the alt-p / alt-n keys in headless Chrome (Windows side) | the page script parses; alt-n -> NEXT, alt-p -> PREV; n alone, ctrl-alt-n, alt-shift-p, alt-x and alt-n during a search -> nothing |
 | the buttons, the follow and the trade sync in a browser | not checked by me |

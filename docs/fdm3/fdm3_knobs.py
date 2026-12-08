@@ -143,6 +143,40 @@ MIN_DIVPM_UPDATE_GAP = _knob('MIN_DIVPM_UPDATE_GAP', 1.0)   # his `fdm3-min-divp
 #   fields are the r values on ws1..ws15 (no g lines), every DIV/PM row is checked (a row the 1-minute gap drops too), and
 #   PREV / NEXT stop on a row that passes either gate
 DIVPM_GATE2_COUNT = _knob('DIVPM_GATE2_COUNT', 5, int)   # his `fdm3-divpm-gate2-count`, fields
+#   HIS 1205 *"the " at least 5 lines of ws4-15 + ws20-30 printing..." rule:  it replaces the existing "more then 5 of ws1-15...""*
+#   / *"let's make the rule ex 8/92 (to honour the existing rule's intent). {knob:5, 'fdm3-cp-892-override-count'}  and (100 -
+#   {knob:8,'fdm3-cp-892-override-fence'}).  note the standard fence knob format"*: a DIV/PM row is a checkpoint when at least
+#   this many of ws4..ws15 (fdm3-ltf-oracle) + ws20..ws30 (fdm3-htf-oracle) print r over 100 - FENCE (long) / under FENCE
+#   (short). No page code reads these yet: the 8793 PREV / NEXT checkpoint still runs DIVPM_GATE2_COUNT until it is rebuilt.
+CP_892_OVERRIDE_COUNT = _knob('CP_892_OVERRIDE_COUNT', 5, int)   # his `fdm3-cp-892-override-count`, lines, at least
+CP_892_OVERRIDE_FENCE = _knob('CP_892_OVERRIDE_FENCE', 8.0)      # his `fdm3-cp-892-override-fence`, r; high side 100 - it
+#   HIS 1205 *"let's set the slack vars as knobs, and set them both to zero."* / *"the knobs should go in fdm3, but don't
+#   rebuild yet - it can wait"*: the last-1r-diff slack of his 1204 voting draft - *"slack is applied to prevent small diffs
+#   from impacting the vote"*, *"for ltf-oracle: if the diff is less than 1.0, the reductive count is not increased"*, *"for
+#   htf-oracle: if the diff is less than 2.0, the reductive count is not increased"*. r points; 0 = no slack. No code reads
+#   them yet - the vote is not built. His names for them: not given yet.
+LAST1R_SLACK_LTF = _knob('LAST1R_SLACK_LTF', 0.0)   # fdm3-ltf-oracle's last-1r-diff slack, r points (his 1204 draft: 1.0)
+LAST1R_SLACK_HTF = _knob('LAST1R_SLACK_HTF', 0.0)   # fdm3-htf-oracle's last-1r-diff slack, r points (his 1204 draft: 2.0)
+#   HIS 1205 *"individual lookbacks, all as knobs.  use the most restrictive values that support 16:55's current excel row"*,
+#   *"the exceptions: vwap is a 4 minute lookback, ws5/10/15 oob is a 2 minute lookback"*, *"a voter counts each line once"*:
+#   the voters of his 1204 voting draft, LONG 2026-08-29 16:55:00. MINUTES: the labelled row and every row opened in the
+#   lookback before it (MINE: the row exactly that far back is in). aw flip = the white TO -> AW flip, b9 jump = an orange
+#   or red b9, on any ws{TF} line (*"the g{TF} lines are used for grooming the rev-trade event"*); x cross on ws2-ws30;
+#   vwap = *"the hi u band for a long, the lo l band for a short"*, read as the cell prints it - his 1205 *"vwap at 08-29
+#   1655.  I see `hi u: +0.74`, coloured green.  this is what I'm basing the vwap trigger on"*: hi u over 0 (green) on a
+#   long, lo l under 0 (red) on a short, on any row of the lookback; ws5/10/15 oob = r over 85 long / under 15 short.
+#   His 1205 *"ignore qws for now"*: the htf ws lines are its 16 ws columns. No code reads these yet - the vote is not
+#   built. His names for them: not given yet.
+LOOKBACK_LTF_AW_FLIP = _knob('LOOKBACK_LTF_AW_FLIP', 1.0)    # minutes, fdm3-ltf-oracle, ws1..ws15 - his 1205 *"ltf aw flip = 1 min"*
+LOOKBACK_LTF_B9_JUMP = _knob('LOOKBACK_LTF_B9_JUMP', 2.0)    # minutes, fdm3-ltf-oracle, ws1..ws15
+LOOKBACK_LTF_X_CROSS = _knob('LOOKBACK_LTF_X_CROSS', 2.5)    # minutes, fdm3-ltf-oracle, ws2..ws15 - his 1205 *"ltf x-cross = drop ws1"*
+LOOKBACK_HTF_AW_FLIP = _knob('LOOKBACK_HTF_AW_FLIP', 2.0)    # minutes, fdm3-htf-oracle, its ws columns
+LOOKBACK_HTF_B9_JUMP = _knob('LOOKBACK_HTF_B9_JUMP', 2.0)    # minutes, fdm3-htf-oracle, its ws columns - his 1205 *"htf b9 jump = 2 min"*
+LOOKBACK_HTF_X_CROSS = _knob('LOOKBACK_HTF_X_CROSS', 3.0)    # minutes, fdm3-htf-oracle, ws20..ws30
+LOOKBACK_VWAP = _knob('LOOKBACK_VWAP', 4.0)                  # minutes, his value
+#   HIS 1205 *"we'll use ws4 vwap.  I'm not sure if it will change to ws5 so let's make it a knob"*
+VOTE_VWAP_TF = _knob('VOTE_VWAP_TF', 4, int)                 # the VWAP the vwap voter reads: ws4 (fdm3-htf-oracle's ws4 vw pct)
+LOOKBACK_WS5_10_15_OOB = _knob('LOOKBACK_WS5_10_15_OOB', 2.0)   # minutes, his value
 #   HIS 1119: *"I'm not using the m-no-rev column. drop it and replace it with a new max Mage TF
 #   column that repeats the value on every row of the leg"*. The two M-no-rev columns are gone;
 #   one column takes their place, holding the INCOMING leg's max oob Mage TF carried across the
@@ -394,6 +428,24 @@ RULED = {
                                   'before it takes no fdm3-divpm-r-diff tag'),
     'DIVPM_GATE2_COUNT': (5, 'his `fdm3-divpm-gate2-count` - fields; a DIV/PM row with more than this many ws1..ws15 '
                              'r over 92 (long) / under 8 (short) is a `divpm-checkpoint`'),
+    'CP_892_OVERRIDE_COUNT': (5, 'his `fdm3-cp-892-override-count` - lines; a DIV/PM row with at least this many of '
+                                 'ws4..ws15 + ws20..ws30 ex the 8/92 fence is a checkpoint (replaces gate 2, his 1205)'),
+    'CP_892_OVERRIDE_FENCE': (8.0, 'his `fdm3-cp-892-override-fence` - r; over 100 - it (long) / under it (short)'),
+    #   HIS 1205 *"let's set the slack vars as knobs, and set them both to zero."*
+    'LAST1R_SLACK_LTF': (0.0, 'the last-1r-diff slack on fdm3-ltf-oracle - r points; a diff smaller than this does not '
+                              'raise the reductive count (his name not given yet)'),
+    'LAST1R_SLACK_HTF': (0.0, 'the last-1r-diff slack on fdm3-htf-oracle - r points; a diff smaller than this does not '
+                              'raise the reductive count (his name not given yet)'),
+    #   HIS 1205 *"individual lookbacks, all as knobs.  use the most restrictive values that support 16:55's current excel row"*
+    'LOOKBACK_LTF_AW_FLIP': (1.0, 'minutes; the ltf aw flip voter counts the ws lines with a TO -> AW flip in this lookback'),
+    'LOOKBACK_LTF_B9_JUMP': (2.0, 'minutes; the ltf b9 jump voter counts the ws lines with an orange or red b9 in this lookback'),
+    'LOOKBACK_LTF_X_CROSS': (2.5, 'minutes; the ltf x cross voter counts ws2..ws15 lines with an x cross in this lookback'),
+    'LOOKBACK_HTF_AW_FLIP': (2.0, 'minutes; the htf aw flip voter, as the ltf one'),
+    'LOOKBACK_HTF_B9_JUMP': (2.0, 'minutes; the htf b9 jump voter, as the ltf one'),
+    'LOOKBACK_HTF_X_CROSS': (3.0, 'minutes; the htf lo x cross voter counts ws20..ws30 lines with an x cross in this lookback'),
+    'LOOKBACK_VWAP': (4.0, 'minutes; his *"vwap is a 4 minute lookback"*'),
+    'VOTE_VWAP_TF': (4, 'the VWAP the vwap voter reads; his *"we\'ll use ws4 vwap"*'),
+    'LOOKBACK_WS5_10_15_OOB': (2.0, 'minutes; his *"ws5/10/15 oob is a 2 minute lookback"*'),
 }
 
 

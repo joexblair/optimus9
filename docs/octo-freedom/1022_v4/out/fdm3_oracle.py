@@ -202,12 +202,12 @@ process took 216.8 s, the runs after it in the page 97.9 s to 109.4 s (cause not
 Scratch: scratchpad/gpucpu/.
 
 HIS 1204 NAME `fdm3-r-extremum` (his *"your naming picks are good 🙏🏻 formalise them both"*): the cell's top line.
-HIS 1129 *"replace the 'up|dn' line in both oracle and htf-oracle with a new mech"*: for each cell, on a LONG trade the
-high extremum before the row, on a SHORT trade the low (0 dp), then his *"replace velocity with raw minutes"*: the minutes
-from its row to this row - his example ws10 at 2026-09-03 07:43:00 on the LONG trade, 81.7 at 06:47:00, prints 82|56.
-The walk is docs/fdm3/fdm3_extremum.py, the tags' one home (*"keep the tags out of the line cache"*): 50 the pivot, a
-cross holds 10 rows (removed at his 1202, below), a 50.0 row keeps the last side, the printed 1-dp r line. The Mage's side-of-50 paint stays
-in the same byte the up/dn pair used.
+HIS 1205 *"the row's new text will print the rsi augmentation, and the "bars since last extreme was printed""*: the RSI
+under the cell's r line (2 dp) | the rows since the count last reset - his ws20 example on the LONG trade, 1845 90.38|1,
+1846 89.68|2. The count resets to 1 on a row whose RSI is higher (LONG) / lower (SHORT) than the row before's, and on the
+row the side crosses onto the trade's side (*"use C"*, the existing reset: the cell Mage against 50, below); on the other
+side it keeps growing. The RSI is read at the bar the row's r line reads (x:25 / x:55), from docs/fdm3/fdm3_rsi_cache.py;
+the walk is docs/fdm3/fdm3_extremum.py. The Mage's side-of-50 paint stays in the same byte the up/dn pair used.
 
 HIS 1201 *"oracle and htf-oracle update"*, three parts:
 - the DIV / PM line joins the r line (fdm3-oracle): DIV and PM print as D and P after the r value (his example 09-03
@@ -241,7 +241,7 @@ HIS 1202, after the ws90 top line at 2026-09-03 04:12 (88|9111): *"instead of pe
 ws15Mage crosses 50 (same logic, different trigger)"* and *"remove the 10 row dwell"*, his answer *"Every line"*. The top
 line of a line of 15 minutes or more (every fdm3-htf-oracle column, ws15 on fdm3-oracle) takes its stretches from ws15's
 cell Mage, the emerging ws15Mage at the row's print bar; g15, g30 and ws1 .. ws14 keep their own. On every line a cross
-of 50 starts the new high or low on its first row. The cells' green / red paint stays each line's own Mage (HIS 1118).
+of 50 onto the trade's side restarts the count on its first row (HIS 1205). The cells' green / red paint stays each line's own Mage (HIS 1118).
 docs/fdm3/fdm3_extremum.py (RESET_TF, reset_tf, walk).
 
 usage: fdm3_oracle.py [port]   then open http://127.0.0.1:<port>
@@ -426,10 +426,10 @@ RL_BYTES = 2 * len(LINES)         # HIS 1127 fdm3-oracle too: *"add the emerging
 #                                   format"*, his answer *"The b9's read, as 8796"*
 VW_BYTES = VW_N * len(VW_TFS)
 #   HIS 1204 NAME `fdm3-r-extremum` (his *"your naming picks are good 🙏🏻 formalise them both"*) - the cell's top line
-#   HIS 1129 the high / low extremum and the raw minutes since it, per line: the value at 0 dp (one byte, 255 none) and
-#   the rows from its row to this one as a uint16 (two bytes, low first, 65535 none; the page prints rows x step as
-#   minutes), for the row's own trade side - so it differs between the page's two trades. docs/fdm3/fdm3_extremum.py
-EV_BYTES = 3 * len(LINES)
+#   HIS 1205 the RSI under the r line and the rows since the count last reset, per line: the RSI x 100 as a uint16 and the
+#   count as a uint16 (two bytes each, low first, 65535 none), for the row's own trade side - the count differs between
+#   the page's two trades. docs/fdm3/fdm3_extremum.py
+EV_BYTES = 4 * len(LINES)
 #   HIS 1201 `fdm3-last-good-r` per line: the line's r at 0 dp (255 none) at the row's own trade's last 3 ws1 AW(exf)
 #   captures, oldest first, then at the opposing trade's last 3 - six bytes. docs/fdm3/fdm3_last_good_r.py
 LG_BYTES = 2 * 3 * len(LINES)
@@ -447,6 +447,7 @@ LG_NOTE = []                    # the start-up's fdm3-last-good-r lines - a list
 RD_LINES = list(LINES) if HTF else ['ws%d' % t for t in range(2, 16)]
 RD_BYTES = len(RD_LINES)
 RD_NONE = -128
+CP_BYTES = 0 if HTF else 2         # HIS 1205 the ex-8/92 checkpoint count per row: long, then short
 RD_NOTE = []                    # the start-up's r diff lines - a list so the child can hand it back
 #   HIS 1203 *"if two div/pm rows trigger 1 minute apart, retain the first dataset and drop the second dataset"*, his
 #   answer *"Same base as 21:03 (Recommended)"*: a DIV/PM row RD_GAP_MIN or less after the DIV/PM row before it takes
@@ -495,14 +496,15 @@ VW_NOTE = []                    # the start-up's VWAP lines, one per TF - a list
 DIV_TFS = () if HTF else (1, 2, 3, 4, 5, 6)
 DIV_BYTES = len(DIV_TFS)
 DIV_NOTE = []                   # the start-up's DIV / PM lines - a list so the child can hand it back
+CP_NOTE = []                    # HIS 1205 the start-up's ex-8/92 line
 STRIDE = (len(LINES) + 2 * len(SUMS) + len(LINES) + len(SUMS) + VW_BYTES + RL_BYTES + DIV_BYTES
-          + len(LINES) + EV_BYTES + LG_BYTES + RD_BYTES + 3 + len(MNR_TOPS))      # bytes per row:
+          + len(LINES) + EV_BYTES + LG_BYTES + RD_BYTES + CP_BYTES + 3 + len(MNR_TOPS))      # bytes per row:
 #   the TO/AW codes, the TO/AW counts, the cross codes (HIS 1110: 1 X, 2 E, 3 both, on the row's target-side; +4 the
 #   line reads AW on this row and TO on the row before, HIS 1110 TO -> AW flip; +8 ws1 only, TO(exf) on this row and
 #   anything else on the row before, HIS 1113), per sum the count of its lines
 #   reading TO(exf) (HIS 1111), per line the byte the HIS 1116 up/dn pair used - since HIS 1129 only
-#   HIS 1118 the EMERGING Mage's side of 50.00 in bits 4-5 (0 neither, 1 over, 2 under), then HIS 1129 the extremum
-#   and the rows back to it, 3 bytes per line (EV_BYTES),
+#   HIS 1118 the EMERGING Mage's side of 50.00 in bits 4-5 (0 neither, 1 over, 2 under), then HIS 1205 the RSI and
+#   the rows since the count last reset, 4 bytes per line (EV_BYTES),
 #   HIS 1115 SL% x 100 as an int16 in two bytes (low byte first, SL_NONE blank), then PER M-no-rev COLUMN (HIS 1117
 #   mnr1 ws1..ws15, mnr2 ws1..ws25) its TF (0 none) and that line's closed-prev value x 10 as an int16 in two bytes
 #   (low byte first), then the pseudo trade's target-side at the row's read bar: -1 LOW, +1 HIGH, 0 no trade
@@ -653,11 +655,24 @@ assert RD_GAP_MIN >= 0, 'fdm3-min-divpm-update-gap is minutes, 0 or more'
 #   either gate"* - PREV / NEXT stop on a row that passes the >=3 DIV gate or this one. The page script does the search
 #   on the row bytes (the r line, O_RL, and the DIV / PM bytes, O_DIV); these go to it in /meta. MINE: > and < strict on the
 #   value as printed (1 dp, so on the r x 10 the row stores); the trade on screen sets the side; a line with no r does not count
-CP_COUNT = int(_FKS.DIVPM_GATE2_COUNT)          # his `fdm3-divpm-gate2-count`, fields
-CP_HI, CP_LO = 920, 80                          # his >92 long, <8 short, x 10 as the r line stores them
-CP_LINES = ['ws%d' % t for t in range(1, 16)]   # his ws1..ws15, no g lines
-assert CP_COUNT >= 0, 'fdm3-divpm-gate2-count is a count of fields, 0 or more'
-assert HTF or set(CP_LINES) <= set(LINES), 'a gate-2 line the page does not carry'
+#   HIS 1205 *"the " at least 5 lines of ws4-15 + ws20-30 printing..." rule:  it replaces the existing "more then 5 of
+#   ws1-15...""* / *"let's make the rule ex 8/92 (to honour the existing rule's intent). {knob:5, 'fdm3-cp-892-override-count'}
+#   and (100 - {knob:8,'fdm3-cp-892-override-fence'}).  note the standard fence knob format"*, his walk rules sheet rule #3:
+#   *"if >=5 lines in (ws4-15 and ws20-ws30) are printing ex-10/90 then a div/row automatically qaulifies as a checkpoint"*.
+#   THE 1204 GATE 2 (more than 5 of ws1..ws15 r over 92 / under 8) IS GONE. A DIV/PM row is a checkpoint when 3 or more of
+#   ws1..ws6 print D, or when at least CP892_COUNT of ws4..ws15 (this page's printed r) + ws20..ws30 (fdm3-htf-oracle's
+#   printed r) print over 100 - CP892_FENCE on the long trade, under CP892_FENCE on the short. The count is two bytes per
+#   row (O_CP: long, short), the same in every state, read by PREV / NEXT. ws20..ws30 are the r fdm3-htf-oracle prints on
+#   its 1-minute row: the LAST ONE PRINTED by this row's print bar (a row on :00 prints at :30, before the 1-minute row
+#   holding it prints - code reads no row before it prints). MINE: > and < strict on the value as printed (r x 10), as
+#   gate 2 was; a line with no r does not count.
+CP892_COUNT = int(_FKS.CP_892_OVERRIDE_COUNT)    # his `fdm3-cp-892-override-count`, 5 lines, at least
+CP892_FENCE = float(_FKS.CP_892_OVERRIDE_FENCE)  # his `fdm3-cp-892-override-fence`, 8 r; the long side reads 100 - it
+CP892_HI, CP892_LO = int(round((100 - CP892_FENCE) * 10)), int(round(CP892_FENCE * 10))   # x 10, as the r line stores them
+CP892_LTF = ['ws%d' % t for t in range(4, 16)]  # his ws4-15, this page's lines
+CP892_HTF = tuple(range(20, 31))                # his ws20-ws30, fdm3-htf-oracle's lines
+assert CP892_COUNT >= 0 and 0 < CP892_FENCE < 50, (CP892_COUNT, CP892_FENCE)
+assert HTF or set(CP892_LTF) <= set(LINES), 'an ex-8/92 line the page does not carry'
 #   HIS 1120: *"duplicate 8792 onto 8788, with one change: AW(inf) cells get the same 7 in-fence
 #   bands as TO(inf), and all 14 bands use emerging bars instead of closed-prev"*. THE r THE BAND
 #   READS is the banked knob INFENCE_READ: 'closed_prev' on the bank, 'emerging' on 8788 as an
@@ -710,6 +725,10 @@ assert LG_BYTES == 2 * LG.SLOTS * len(LINES)
 import fdm3_r_cache as RC  # noqa: E402 - docs/fdm3, on the path since the shim import
 R_CFG = _FKS.ORACLE_R_CFG
 R_USE = RC.use(R_CFG)           # None on 'db'; else (directory, manifest, built now)
+#   HIS 1205 the top line's RSI: every column's RSI at the r config its own r line is built on, checked here
+import fdm3_rsi_cache as RSIC  # noqa: E402 - docs/fdm3, on the path since the shim import
+assert R_USE is not None, 'the HIS 1205 top line reads the RSI under the page\'s own r config, not the db row'
+RSI_USE = RSIC.use(R_CFG)
 #   HIS 1124 fdm3-htf-oracle, his answer "A separate cache": every line his 16 columns read that no cache held - the 5
 #   minutes under each column over ws30 and ws240 itself in all four lines, r and e for ws45..ws120 - comes from that
 #   page's own cache. towards/away runs scenario 1 on ws15..ws30 and those TFs, and scenario 2 (the state) on the 16
@@ -1286,7 +1305,7 @@ def build():
                 VWC += [(v & 0xFF).astype(np.uint8).view(np.int8), (v >> 8).astype(np.int8)]
         assert len(VWC) == VW_BYTES, (len(VWC), VW_BYTES)
     RLC = []                                     # HIS 1125 the r line, the same in every state
-    R10 = {}                                     # HIS 1129 the printed r line per line, x 10 - what the extremum reads
+    R10 = {}                                     # HIS 1129 the printed r line per line, x 10
     if RL_BYTES:
         for name in LINES:
             _rv = np.asarray(ifp_value(LN, COLT[name]), float)[prt]
@@ -1296,11 +1315,43 @@ def build():
             R10[name] = _ri
             RLC += [(_ri & 0xFF).astype(np.uint8).view(np.int8), (_ri >> 8).astype(np.int8)]
         assert len(RLC) == RL_BYTES, (len(RLC), RL_BYTES)
-    #   HIS 1129 the extremum walk, once per line - the tags do not read the trade, only the label picks a side
-    assert set(R10) == set(LINES), 'the extremum reads the printed r line, so every line needs one'
-    #   HIS 1201 *"now, it will reset when ws{TF}Mage crosses 50"*; HIS 1202 ws15Mage on the lines of 15 minutes and up,
-    #   and *"remove the 10 row dwell"*
-    EVT = {name: EV.walk(R10[name], EVS[name]) for name in LINES}
+    assert set(R10) == set(LINES), 'every line prints an r line'
+    #   HIS 1205 the ex-8/92 checkpoint count, the same in every state: this row's printed ws4..ws15 r, and the ws20..ws30
+    #   r fdm3-htf-oracle printed on its last 1-minute row printed by this row's print bar (its print bar is the minute seam
+    #   at or before ours: the same bar on a :30 row, 30 s back on a :00 row)
+    CPC = []
+    if CP_BYTES:
+        _hb = prt - (ts[prt] % 60000) // 5000
+        assert ((ts[_hb] % 60000) == 0).all() and (_hb <= prt).all() and (prt - _hb <= 6).all(), 'not the last minute seam'
+        assert (ts[_hb] <= ts[prt]).all(), 'an htf row read before it prints'
+        _L = np.stack([R10[n].astype(np.int32) for n in CP892_LTF], 1)
+        _H = []
+        for t in CP892_HTF:
+            _v = np.asarray(ifp_value(LN, t), float)[_hb]      # what fdm3-htf-oracle's r line stores at its print bar
+            _H.append(np.where(np.isfinite(_v), np.round(_v * 10.0), -32768))
+        _H = np.stack(_H, 1).astype(np.int32)
+        _A = np.concatenate([_L, _H], 1)
+        _ok = _A != -32768
+        CP_LONG = (_ok & (_A > CP892_HI)).sum(1)
+        CP_SHORT = (_ok & (_A < CP892_LO)).sum(1)
+        assert CP_LONG.max() <= len(CP892_LTF) + len(CP892_HTF) and CP_SHORT.max() <= len(CP892_LTF) + len(CP892_HTF)
+        CPC = [CP_LONG.astype(np.int8), CP_SHORT.astype(np.int8)]
+        del CP_NOTE[:]
+        CP_NOTE.append('HIS 1205 ex-8/92: rows with at least %d of ws4..ws15 + ws20..ws30 over %g: %d; under %g: %d (of %d)'
+                       % (CP892_COUNT, CP892_HI / 10, int((CP_LONG >= CP892_COUNT).sum()), CP892_LO / 10,
+                          int((CP_SHORT >= CP892_COUNT).sum()), len(prt)))
+    #   HIS 1205 the top line: the RSI under each line's r, read through the same closed-30 s seam as the r line (the bar
+    #   the row's r reads, so the value is secured when it prints), and the count walked per trade side. The reset is HIS
+    #   1201 *"now, it will reset when ws{TF}Mage crosses 50"*; HIS 1202 ws15Mage on the lines of 15 minutes and up, and
+    #   *"remove the 10 row dwell"*; HIS 1205 *"use C"*
+    RSI100, EVT = {}, {}
+    for name in LINES:
+        _rs = RSIC.load(R_CFG, name)
+        assert len(_rs) == ln.N, name
+        if IFP_SEAM_S is not None:
+            _rs = np.asarray(CP.series(_rs, IFP_SEAM_S), float)
+        RSI100[name] = EV.rsi100(_rs[prt])
+        EVT[name] = {1: EV.walk(RSI100[name], EVS[name], 1), -1: EV.walk(RSI100[name], EVS[name], -1)}
     #   HIS 1201 `fdm3-last-good-r`, the second idea: the ws1 data on ORACLE'S 30 s rows on both pages - his *"htf-oracle
     #   will calculate the same ws1 data as oracle, but it will not print a ws1 column"*. Per state, the ws1 cell's AW(exf)
     #   on that state's trade (the code the oracle cell prints, TA.AW + 2), and the printed ws1r (the grey r line). On
@@ -1518,9 +1569,10 @@ def build():
             for t in DIV_TFS:
                 cols.append(DVC[(off, fl, xre)][t])
         cols.extend(UD)                          # HIS 1118 the Mage's side of 50 per line, the same in every state
-        for name in LINES:                       # HIS 1129 the extremum and the rows back to it, on this row's trade side
-            _e, _n = EV.label(R10[name], EVT[name], sp)
-            cols += [_e.view(np.int8), (_n & 0xFF).astype(np.uint8).view(np.int8), (_n >> 8).astype(np.uint8).view(np.int8)]
+        for name in LINES:                       # HIS 1205 the RSI and the count since it last reset, on this row's trade side
+            _e, _n = EV.label(RSI100[name], EVT[name], sp)
+            cols += [(_e & 0xFF).astype(np.uint8).view(np.int8), (_e >> 8).astype(np.uint8).view(np.int8),
+                     (_n & 0xFF).astype(np.uint8).view(np.int8), (_n >> 8).astype(np.uint8).view(np.int8)]
         #   HIS 1201 fdm3-last-good-r: the ws1 AW(exf) this state reads is the code its own ws1 cell prints (fdm3-oracle)
         if 'ws1' in CODE:
             assert np.array_equal(LGA[(off, fl, xre)], (CODE['ws1'] & 7) == TA.AW + 2), 'not the ws1 cell\'s AW(exf)'
@@ -1545,6 +1597,7 @@ def build():
                               ln.U(first[int(np.argmax(_dp))]) if _dp.any() else 'none', _nd, RD_GAP_MIN,
                               sum(int((r_diff(R10[n], _at) != RD_NONE).sum()) for n in RD_LINES),
                               len(prt) * len(RD_LINES)))
+        cols.extend(CPC)                         # HIS 1205 the ex-8/92 checkpoint count, the same in every state
         cols.append((sl & 0xFF).astype(np.uint8).view(np.int8))     # HIS 1115 SL%, the same in every state
         cols.append((sl >> 8).astype(np.int8))
         #   HIS 1119 `fdm3-small-trade` rides in bit 6 of the legMage byte - `lrg` set, `sml` clear
@@ -1626,10 +1679,11 @@ O_VW = O_TOEXF + len(SUMS)                      # HIS 1124/1125 the VWAP block, 
 O_RL = O_VW + VW_BYTES                          # HIS 1125 the r line, 2 bytes per line, none on fdm3-oracle
 O_DIV = O_RL + RL_BYTES                         # HIS 1126 the DIV / PM byte per ws1..ws6, none on fdm3-htf-oracle
 O_UD = O_DIV + DIV_BYTES                        # HIS 1118 the Mage's side of 50 per line (the HIS 1116 up/dn byte)
-O_EV = O_UD + len(LINES)                        # HIS 1129 the extremum and the rows back to it, 3 bytes per line
+O_EV = O_UD + len(LINES)                        # HIS 1205 the RSI and the count since it last reset, 4 bytes per line
 O_LG = O_EV + EV_BYTES                          # HIS 1201 fdm3-last-good-r, 6 bytes per line: sameside 3, counterside 3
 O_RD = O_LG + LG_BYTES                          # HIS 1202 the r diff since the last DIV/PM row, 1 byte per RD_LINES line
-O_SL = O_RD + RD_BYTES                          # HIS 1115 SL% x 100, an int16
+O_CP = O_RD + RD_BYTES                          # HIS 1205 the ex-8/92 checkpoint count: long, short
+O_SL = O_CP + CP_BYTES                          # HIS 1115 SL% x 100, an int16
 O_MNR = O_SL + 2                                # HIS 1119: one byte, the incoming leg's max Mage TF
 assert O_MNR + len(MNR_TOPS) + 1 == STRIDE, (O_MNR, STRIDE)
 
@@ -1638,7 +1692,7 @@ assert O_MNR + len(MNR_TOPS) + 1 == STRIDE, (O_MNR, STRIDE)
 #   the row matrices and the start-up counts and exits, so every array the start-up made goes back to the operating
 #   system with it. The child is a copy of this process, so it reads exactly what build() read here - every byte of
 #   every row is the same. MINE, structural: the fork, and a pipe rather than a file.
-_COUNTS = ('VW_NOTE', 'DIV_NOTE', 'LG_NOTE', 'RD_NOTE', 'IFP_REDN', 'IFP_ORGN', 'IFP_BARE', 'IFP_INF', 'IFP_EXFN', 'SMALL_ROWS', 'CARRY_SHARED', 'CARRY_ROWS')
+_COUNTS = ('VW_NOTE', 'DIV_NOTE', 'CP_NOTE', 'LG_NOTE', 'RD_NOTE', 'IFP_REDN', 'IFP_ORGN', 'IFP_BARE', 'IFP_INF', 'IFP_EXFN', 'SMALL_ROWS', 'CARRY_SHARED', 'CARRY_ROWS')
 
 
 def build_in_child():
@@ -1898,14 +1952,14 @@ META = json.dumps({
     'xreopen': X_REOPEN, 'ereopen': E_REOPEN, 'xres': list(XRES), 'pivots': PIVOTS,
     #   HIS 1116: where the up/dn block starts, so a reader is told rather than re-deriving the layout
     'updn': O_UD,
-    'ev': O_EV, 'evreset': EV.RESET_TF,         # HIS 1129 the extremum block; HIS 1202 lines of this TF and up reset on its Mage
+    'ev': O_EV, 'evreset': EV.RESET_TF,         # HIS 1205 the RSI | count block; HIS 1202 lines of this TF and up reset on its Mage
     'evside': 'Mage',                           # HIS 1201 the top line's 50 is the cell Mage's, not the r line's
     'lg': O_LG, 'lgslots': LG.SLOTS,            # HIS 1201 the fdm3-last-good-r block, 2 x lgslots bytes per line
     'rd': O_RD, 'rdlines': RD_LINES, 'rdnone': RD_NONE,   # HIS 1202 the r diff since the last DIV/PM row, 1 byte per rdlines line
     'vw': O_VW, 'vwtfs': list(VW_TFS), 'vwlay': VW_LAY, 'vwn': VW_N,
-    #   HIS 1204 the gate-2 checkpoint, read by PREV / NEXT: the count, the two levels x 10, the lines' places in 'lines'
-    'cp': ({'n': CP_COUNT, 'hi': CP_HI, 'lo': CP_LO, 'lines': [LINES.index(n) for n in CP_LINES]}
-           if not HTF and DIV_BYTES and RL_BYTES and PIVOTS == 'two' else None),
+    #   HIS 1205 the ex-8/92 checkpoint, read by PREV / NEXT: the count, where its two bytes start (long, short), the fence
+    'cp': ({'n': CP892_COUNT, 'o': O_CP, 'fence': CP892_FENCE, 'ltf': CP892_LTF, 'htf': ['ws%d' % t for t in CP892_HTF]}
+           if not HTF and DIV_BYTES and RL_BYTES and CP_BYTES and PIVOTS == 'two' else None),
     'div': O_DIV if DIV_BYTES else None, 'divtfs': list(DIV_TFS),   # HIS 1126 the DIV / PM byte per ws1..ws6     # HIS 1124/1125 where the VWAP block starts, its TFs, its layout
     'vwcell': 'wick' if VW_SWAP else 'wick_own',
     'rl': O_RL if RL_BYTES else None})          # HIS 1125 where the r line starts; None = no r line   # HIS 1125 the 1m-wick cells, l rows swapped or not; none = older
@@ -2351,12 +2405,11 @@ function draw() {
       if (!blk) { d.n.textContent = '·'; d.ta.textContent = NB; d.xc.textContent = NB; d.className = 'w' + sx; continue; }
       if (c < NL) {                     // a wsf line
         //   HIS 1204 NAME `fdm3-r-extremum`: the cell's top line
-        //   HIS 1129: the top row prints the extremum | the raw minutes since it - the high on a LONG trade, the low on a
-        //   SHORT, 0 dp, then the rows back x the row's minutes, unrounded (his example 82|56; 56.5 on a 30 s row).
-        //   255 / 65535 (no extremum yet, no value) print '-'
-        const ud = blk[o + UD0 + c], ex = blk[o + meta.ev + 3 * c] & 255,
-              nb = ((blk[o + meta.ev + 3 * c + 2] & 255) << 8) | (blk[o + meta.ev + 3 * c + 1] & 255);
-        d.n.textContent = (ex === 255 || nb === 65535) ? '-' : ex + '|' + (nb * meta.step / 60000);
+        //   HIS 1205: the RSI under the r line, 2 dp with trailing zeros dropped (his "88.5"), | the rows since the count
+        //   last reset (his ws20 example 90.38|1, 89.68|2). 65535 (no count yet, no value) prints '-'
+        const ud = blk[o + UD0 + c], e4 = o + meta.ev + 4 * c,
+              rs = ((blk[e4 + 1] & 255) << 8) | (blk[e4] & 255), nb = ((blk[e4 + 3] & 255) << 8) | (blk[e4 + 2] & 255);
+        d.n.textContent = (rs === 65535 || nb === 65535) ? '-' : String(+(rs / 100).toFixed(2)) + '|' + nb;
         //   HIS 1118: the Mage's side of 50 paints the cell - green over 50.00, red under it, at his
         //   20%. Bits 4-5 of the same byte: 0 neither way, 1 over, 2 under. Exactly 50.00 and a bar
         //   with no value are both left plain.
@@ -2695,7 +2748,7 @@ async function init() {
   //   MINE: the search starts after the bottom row on screen (the row the last press put there, while the view is where
   //   that press left it), the port pairs; shown on a page with the fdm3-last-good-r block (so the live pages stay as
   //   they are until they switch)
-  const PEER = {8797: 8798, 8793: 8796, 8799: 8800}[+location.port];   // HIS 1204 build: 8799 / 8800, his pages untouched
+  const PEER = {8797: 8798, 8793: 8796, 8799: 8800, 8801: 8802}[+location.port];   // HIS 1204 build: 8799 / 8800; HIS 1205 RSI top line: 8801 / 8802
   const hdH = () => document.getElementById('hd').offsetHeight;        // the sticky header above row 0
   const toBottom = r => { dir = 1; box.scrollTop = Math.max(0, hdH() + (r + 1) * RH - box.clientHeight);
                           lastTop = box.scrollTop; draw(); };
@@ -2722,22 +2775,13 @@ async function init() {
     fetch('http://' + location.hostname + ':' + PEER + '/goto?t=' + (meta.t0 + i * meta.step), {mode: 'no-cors'})
       .catch(() => { document.getElementById('err').textContent = 'htf-oracle ' + PEER + ' not reached'; });
   };
-  //   HIS 1204 *"the '>=3 DIV' gate will now have a sibling gate that needs to be accessible from oracle's buttons:  when a
-  //   div/pm row appears, count the number of fields that are >92 for a long trade, or <8 for a short trade."* / *"if the
-  //   count is > {knob:5,'fdm3-divpm-gate2-count'}, then the row will be a `divpm-checkpoint`"*, his answers: the fields
-  //   are the r values on ws1..ws15, no g lines; every DIV/PM row is checked, a row the 1-minute gap drops too; *"One
-  //   pair, either gate"*. On a page whose server sends meta.cp, a row is a stop when 3 or more of ws1..ws6 print D, OR
-  //   when any of ws1..ws6 prints D or P (his 1202 *"Any D or P"*) and more than meta.cp.n of the ws1..ws15 r print over
-  //   92 on the long trade, under 8 on the short. MINE: strict, on the value as printed (r x 10); no r does not count
+  //   HIS 1205 *"it replaces the existing "more then 5 of ws1-15...""* / *"let's make the rule ex 8/92"*: on a page whose
+  //   server sends meta.cp, a row is a stop when 3 or more of ws1..ws6 print D, OR when any of ws1..ws6 prints D or P
+  //   (his 1202 *"Any D or P"*) and at least meta.cp.n of ws4..ws15 + ws20..ws30 r print ex the 8/92 fence on the trade's
+  //   side. The server counts them per row (meta.cp.o: the long count, then the short count); ws20..ws30 are the r
+  //   fdm3-htf-oracle printed on its last 1-minute row by this row's print bar
   const CP = CPL && meta.pivots === 'two' ? meta.cp : null;
-  const gate2 = (blk, o, long) => {
-    let k = 0;
-    for (const c of CP.lines) {
-      const rb = (blk[o + meta.rl + 2 * c + 1] << 8) | (blk[o + meta.rl + 2 * c] & 255);
-      if (rb !== -32768 && (long ? rb > CP.hi : rb < CP.lo)) k++;
-    }
-    return k > CP.n;
-  };
+  const gate2 = (blk, o, long) => blk[o + CP.o + (long ? 0 : 1)] >= CP.n;
   const seek = async step => {                     // +1 NEXT, -1 PREV
     const nd = meta.divtfs.length, st = OFF + ':' + FLIP + ':' + XRE, long = FLIP > 0;
     d3n.disabled = d3p.disabled = true;
@@ -2781,8 +2825,8 @@ async function init() {
     document.getElementById('skip').classList.add('d3');
     const fol = PEER ? ' - htf-oracle ' + PEER + ' follows' : '';
     //   HIS 1204 his answer *"One pair, either gate"*: the labels PREV / NEXT checkpoint, from the drawing he picked
-    const what = CP ? 'checkpoint row: 3 or more of ws1..ws6 print D, or any of ws1..ws6 prints D or P and more than ' + CP.n
-                      + ' of ws1..ws15 r print over ' + (CP.hi / 10) + ' (long) / under ' + (CP.lo / 10) + ' (short)'
+    const what = CP ? 'checkpoint row: 3 or more of ws1..ws6 print D, or any of ws1..ws6 prints D or P and at least ' + CP.n
+                      + ' of ws4..ws15 + ws20..ws30 r print over ' + (100 - CP.fence) + ' (long) / under ' + CP.fence + ' (short)'
                     : 'row where 3 or more of ws1..ws6 print D';
     if (CP) {
       d3p.textContent = 'PREV checkpoint'; d3n.textContent = 'NEXT checkpoint';
@@ -2889,6 +2933,8 @@ if __name__ == '__main__':
             print('HIS 1124/1125 VWAP %s' % _n)
     for _n in DIV_NOTE:
         print('HIS 1126 DIV / PM %s' % _n)
+    for _n in CP_NOTE:
+        print('HIS 1205 checkpoint %s' % _n)
     for _n in LG_NOTE:
         print('HIS 1201 fdm3-last-good-r %s' % _n)
     for _n in RD_NOTE:

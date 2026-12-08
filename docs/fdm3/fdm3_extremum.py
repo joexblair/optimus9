@@ -1,53 +1,38 @@
-"""`fdm3-r-extremum` - the high / low extremum and the minutes since it - HIS 1129, the row that replaces up|dn on
-fdm3-ltf-oracle (8793) and fdm3-htf-oracle (8796), the cell's top line.
+"""`fdm3-r-extremum` - the cell's top line on fdm3-ltf-oracle (8793) and fdm3-htf-oracle (8796): the RSI under the
+line's r and the count of rows since the last extreme printed.
 
 HIS 1204 NAME: `fdm3-r-extremum`, his *"your naming picks are good 🙏🏻 formalise them both"*.
 
-HIS WORDS 2026-11-29: *"replace the 'up|dn' line in both oracle and htf-oracle with a new mech"* / *"for each cell, for a
-long trade, print the high extremum before the row. for a short trade, print the low extremum  (0dp)"* / *"retain the
-white font. reduce the size if needed, to fit the additional characters"* / his example *"at 09-03 0743 on ws10, LONG
-trade / --the extremum was 81.7 at 0647"* / *"optimisation for the realtime walk:  tag each line with its latest min and
-max extrema, using 50 as the pivot. eg, if a line is printing under 50 then store the minimum value for that line"*.
-Then *"replace velocity with raw minutes"*: the label is the extremum | the minutes from its row to this row - his
-example prints 82|56. And *"keep the tags out of the line cache"*: this module is their one home.
+HIS WORDS 2026-12-05: *"we can augment the top line data using the stoch rsi line's rsi values, which will give us the
+precision we need to target the market's peaks and troughs"* / *"we'll update the top row for both ltf and htf oracle"* /
+*"the row's new text will print the rsi augmentation, and the "bars since last extreme was printed""* / *"the count will
+reset to 1 only when a higher (for long, lower for short) rsi value prints, using 2dp"*, his ws20 example
+*"1842 87.32|1 1843 88.5|1 1844 89.11|1 1845 90.38|1 1846 89.68|2 1847 89.27|3 1848 89.38|1 1849 89.25|2"*.
+HIS ANSWERS 2026-12-05:
+    higher than  *"higher than what? the row before"*
+    the read     *"which ever prints earliest, so long as it's a secured value"* - the RSI at the bar the row's r line
+                 reads (the page's x:25 / x:55 closed-30 s read, HIS 1122), so the value can never change after it prints
+    the reset    *"I think we still need the reset process"*, then *"use C"*: the side the existing process reads -
+                 the cell Mage against 50 (HIS 1201), ws15's on a line of 15 minutes or more (HIS 1202), no dwell, a
+                 Mage of exactly 50.00 keeping the last side - with the count moving only on the trade's side
 
-HIS ANSWERS 2026-11-29:
-    the pokes    a 10-row hold on the 50 cross, removed at his 1202 (below)
-    exactly 50   *"Keep the last side"* - a row printing 50.0 is on the side its previous row was on
-    the values   *"Printed 1-dp values"* - the r line the cell prints (the b9's read, x 10 as an int)
-
-THE WALK, one pass forward over a line's rows, each row printing the tags as they stood BEFORE it:
-    side        above 50 / below 50 / a 50.0 row keeps the side of the row before it; a row with no value is skipped
-                (it neither starts nor ends a stretch)
-    the tags    hi = the latest above-50 stretch's highest value and its row; lo = the latest below-50 stretch's
-                lowest. A new stretch's tag starts on its cross row; while the stretch lasts its tag keeps updating
-    a tie       the later row (his 56 minutes: 81.7 prints at 06:40:30, 06:46:30 and 06:47:00, and he took 06:47:00)
-    the label   a LONG row (target-side HIGH) prints hi, a SHORT row (LOW) prints lo: the value at 0 dp (half up, as the
-                page's toFixed) | the raw minutes = the rows from the tag's row to this row x the row's seconds / 60,
-                unrounded (56.5 on a 30 s row). No tag yet, or no value on this row: '-'
-MINE (structural): the module and its names, the skipped no-value row, the rounding direction on an exact half, the
-byte layout (ext 255 = none, the rows back as a uint16, 65535 = none: the largest on the tape at his 1202 rule is
-2,655 rows on fdm3-oracle, 1,454 on fdm3-htf-oracle).
-
-HIS 1201 *"currently, the top line (latest-extreme/time) resets the "latest-extreme" when ws{TF}r crosses 50.  now, it
-will reset when ws{TF}Mage crosses 50"*, his answer *"Cell Mage, 10-row hold"*: the SIDE of each row is now the Mage that
-paints the cell (the emerging ws{TF}Mage at the row's print bar, HIS 1118), not the r line. The tags still hold the r
-line's own high and low - the highest r of the latest stretch with the Mage over 50, the lowest of the latest
-with it under 50. Everything else in the walk is as above: a Mage of exactly 50.00 keeping the last side, ties to the
-later row. A row whose Mage or r has no value is skipped (MINE, the 1129 rule on the two reads).
-
-HIS 1202 *"instead of per-TF, now all lines >=15 will reset when ws15Mage crosses 50 (same logic, different trigger)"* and
-*"remove the 10 row dwell"*, his answer *"Every line"*: a line of 15 minutes or more (ws15 .. ws240, qws120, qws240) takes
-its stretches from ws15's cell Mage (RESET_TF), a shorter line (g15, g30, ws1 .. ws14) from its own; on every line a
-cross of 50 starts the new stretch on its first row.
+THE WALK, one pass forward over a line's rows, per trade side (LONG counts on the over-50 side and higher RSI, SHORT on
+the under-50 side and lower RSI):
+    on the trade's side   the count is 1 on the row the side crosses onto the trade's side, and on a row whose RSI
+                          (2 dp) is higher (LONG) / lower (SHORT) than the row before's; on any other row it is the
+                          row before's count + 1. Equal at 2 dp is not higher
+    on the other side     no reset: the count keeps growing by 1 a row, until the next cross onto the trade's side
+    no count yet          before the first row on the trade's side the cell prints '-'
+    the label             the row's own RSI at 2 dp (trailing zeros dropped, as his "88.5") | the count. A row with no
+                          trade side prints '-'
+MINE (structural): the module's functions and names, the 2 dp rounding (half up, as an int x 100), the byte layout
+(RSI x 100 as a uint16, the count as a uint16, 65535 = none in both), and the asserts that a line's missing values sit
+only before its first value (so the walk never meets a gap).
 """
 import numpy as np
 
-NONE10 = -32768          # the r line's own "no value" (x 10 int16)
-EXT_NONE = 255
-BACK_NONE = 65535
-P50 = 500                # 50.0 x 10
-SIDE_NONE = 9            # HIS 1201 a row whose Mage has no value: skipped, like a row with no r
+NONE = 65535             # a uint16 with no value: the RSI or the count
+SIDE_NONE = 9            # HIS 1201 a row whose Mage has no value
 RESET_TF = 15            # HIS 1202 a line of this many minutes or more resets on ws{RESET_TF}Mage, not its own
 
 
@@ -60,69 +45,71 @@ def mage_side(mage):
 
 
 def reset_tf(tf_min):
-    """HIS 1202 -> the TF (minutes) whose cell Mage sets a line's stretches: RESET_TF for a line of RESET_TF minutes or
+    """HIS 1202 -> the TF (minutes) whose cell Mage sets a line's sides: RESET_TF for a line of RESET_TF minutes or
     more, None for a shorter line (its own Mage)."""
     return RESET_TF if float(tf_min) >= RESET_TF else None
 
 
-def walk(r10, side):
-    """r10: one line's r per row, x 10 ints (NONE10 = none). side: per row, mage_side() - HIS 1201 the Mage sets the
-    stretches (HIS 1202 ws15's on a line of 15 minutes or more).
-    -> (hi_v, hi_i, lo_v, lo_i): per row, the tags as they stood BEFORE the row (value x 10, row index; -1 = none)."""
-    v = np.asarray(r10, np.int64)
+def rsi100(rsi):
+    """The RSI per row at 2 dp, as an int x 100 (half up). -> uint16 per row, NONE where the RSI has no value."""
+    r = np.asarray(rsi, float)
+    ok = np.isfinite(r)
+    assert ((r[ok] >= 0.0) & (r[ok] <= 100.0)).all(), 'an RSI outside 0..100'
+    out = np.full(len(r), NONE, np.uint16)
+    out[ok] = np.floor(r[ok] * 100.0 + 0.5).astype(np.uint16)
+    return out
+
+
+def _prefix_only(bad, what):
+    """INVARIANT: the rows with no value are a run at the start, so the walk never meets a gap."""
+    k = int(np.argmin(bad)) if not bad.all() else len(bad)
+    assert not bad[k:].any(), '%s has no value on a row after its first value' % what
+
+
+def walk(v100, side, trade):
+    """v100: rsi100() per row. side: mage_side() per row. trade: +1 LONG, -1 SHORT.
+    -> uint16 per row: the count (1 = this row reset it), NONE before the first row on the trade's side."""
+    v = np.asarray(v100, np.int64)
     sd = np.asarray(side, np.int64)
     n = len(v)
     assert len(sd) == n, (len(sd), n)
+    assert trade in (1, -1), trade
     assert set(np.unique(sd).tolist()) <= {-1, 0, 1, SIDE_NONE}, 'a side is +1, -1, 0 (exactly 50) or none'
-    hi_v = np.full(n, -1, np.int64); hi_i = np.full(n, -1, np.int64)
-    lo_v = np.full(n, -1, np.int64); lo_i = np.full(n, -1, np.int64)
-    conf = 0                       # the side of the last row with a value (a 50.00 row keeps it), 0 none yet
-    hv, hix, lv, lix = -1, -1, -1, -1
+    _prefix_only(v == NONE, 'the RSI')
+    _prefix_only(sd == SIDE_NONE, 'the Mage')
+    out = np.full(n, NONE, np.uint16)
+    conf, cnt, prev = 0, 0, -1     # the last side (a 50.00 row keeps it), the count (0 none yet), the row before's RSI
     for i in range(n):
-        hi_v[i], hi_i[i], lo_v[i], lo_i[i] = hv, hix, lv, lix
-        x = int(v[i])
-        m = int(sd[i])
-        if x == NONE10 or m == SIDE_NONE:
+        x, m = int(v[i]), int(sd[i])
+        if x == NONE or m == SIDE_NONE:
             continue
         s = m if m != 0 else conf
-        if s == 0:
-            continue
-        if s != conf:              # HIS 1202 no dwell: the cross row starts the new stretch's tag
-            conf = s
-            if s > 0:
-                hv, hix = x, i
-            else:
-                lv, lix = x, i
-        elif s > 0:
-            if x >= hv:
-                hv, hix = x, i
-        elif x <= lv:
-            lv, lix = x, i
-    return hi_v, hi_i, lo_v, lo_i
+        cross = s != conf
+        conf = s
+        if s == trade:
+            more = prev >= 0 and (x > prev if trade > 0 else x < prev)
+            cnt = 1 if (cross or more or cnt == 0) else cnt + 1
+        elif cnt:
+            cnt += 1
+        prev = x
+        if cnt:
+            assert cnt < NONE, 'a count larger than a uint16 holds'
+            out[i] = cnt
+    return out
 
 
-def label(r10, tags, side):
-    """-> (ext, back) per row for the row's trade side: ext uint8 (the tag at 0 dp, EXT_NONE none), back uint16 (rows
-    from the tag's row to this row, BACK_NONE none). side: +1 LONG (the high tag), -1 SHORT (the low), 0 neither."""
-    v = np.asarray(r10, np.int64)
-    hi_v, hi_i, lo_v, lo_i = tags
+def label(v100, counts, side):
+    """-> (rsi, count) per row for the row's trade side, both uint16 (NONE prints '-'). counts: {+1: walk LONG,
+    -1: walk SHORT}. side: +1 LONG, -1 SHORT, 0 no trade."""
+    v = np.asarray(v100, np.uint16)
     sd = np.asarray(side)
-    tv = np.where(sd > 0, hi_v, np.where(sd < 0, lo_v, -1))
-    ti = np.where(sd > 0, hi_i, np.where(sd < 0, lo_i, -1))
-    ok = (ti >= 0) & (v != NONE10)
-    ext = np.full(len(v), EXT_NONE, np.uint8)
-    ext[ok] = ((tv[ok] + 5) // 10).astype(np.uint8)              # x 10 -> 0 dp, half up
-    n = np.arange(len(v)) - ti
-    assert (n[ok] > 0).all(), 'a tag on its own row'
-    assert (n[ok] < BACK_NONE).all(), 'a tag more rows back than a uint16 holds'
-    back = np.full(len(v), BACK_NONE, np.uint16)
-    back[ok] = n[ok].astype(np.uint16)
-    return ext, back
+    c = np.where(sd > 0, counts[1], np.where(sd < 0, counts[-1], NONE)).astype(np.uint16)
+    rs = np.where(c == NONE, NONE, v).astype(np.uint16)
+    return rs, np.where(rs == NONE, NONE, c).astype(np.uint16)
 
 
-def text(ext, back, row_s):
-    """the label one cell prints, as the page's JS writes it: the extremum | the raw minutes."""
-    if int(ext) == EXT_NONE or int(back) == BACK_NONE:
+def text(rs, cnt):
+    """the label one cell prints, as the page's JS writes it: the RSI at 2 dp, trailing zeros dropped | the count."""
+    if int(rs) == NONE or int(cnt) == NONE:
         return '-'
-    m = int(back) * float(row_s) / 60.0
-    return '%d|%s' % (int(ext), ('%d' % m) if m == int(m) else ('%g' % m))
+    return '%s|%d' % (('%.2f' % (int(rs) / 100.0)).rstrip('0').rstrip('.'), int(cnt))

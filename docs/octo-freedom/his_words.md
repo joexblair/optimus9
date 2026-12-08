@@ -2953,3 +2953,311 @@ b444af437e9b  build it on the prod ports and make it the machine.
 1064aa3f48a7  build it on the prod ports and make it the machine
 437d67cbad73  commit push and update specs/knobs
 1c39bd786152  retain the first dataset and drop the second dataset
+e640331d97db  8793 and 8796 are now my prod. the others can be shut down
+f21b2d3b3bca  the others can be shut down
+8a5c14a116ff  the difference between r at the last div/pm row, and the current row
+b4ac84c85f33  for voting, (for a long trade example) only divpm r diff values < 0 are included for the vote. for a short trade, only divpm r diff values > 0 are included
+0472120439c6  voting is **reductive**: we count the reversal-negative TFs, instead of counting the reversal-positive TFs
+d230d7e7997b  we count the reversal-negative TFs, instead of counting the reversal-positive TFs
+ecfe5088366b  then `ltf-lo`'s vote is -5 + 2
+7d60ca33b209  then `ltf-hi`'s vote is -8 + 0
+36948b6d50a9  then `ltf-lo`'s vote is -5 + 3
+1076af76845a  then `ltf-hi`'s vote is -8 + 1
+a9c0754d0c37  ws3-ws15 in ltf-oracle and all columns in htf-oracles refer to the "last three ws1r signals, labelled as `last-1r-diff`
+33297efe87bd  last-1r-diff uses the same reductive voting logic as divpm-r-diff
+9b89906a3ea0  the mech's current usage: only the latest ws1r signal (per TF) is used for calculations
+79c1e56f4be5  only the latest ws1r signal (per TF) is used for calculations
+bc0b7ddfc890  the votes are created by comparing the line's value with the latest ws1r signal. per TF: when a diff's sign matches the trades direction (eg minus for a short, plus for a long), the reductive count is increased by 1
+0df41ae5b0d3  when a diff's sign matches the trades direction (eg minus for a short, plus for a long), the reductive count is increased by 1
+a265b87ebde9  slack is applied to prevent small diffs from impacting the vote.
+d3b26b9252b7  slack is applied to prevent small diffs from impacting the vote
+9c04cefdad28  for ltf-oracle: if the diff is less than 1.0, the reductive count is not increased
+49415b8d3aa6  for htf-oracle: if the diff is less than 2.0, the reductive count is not increased
+419e472bf43e  if the diff is less than 2.0, the reductive count is not increased
+398eef5d19ce  if the diff is less than 1.0, the reductive count is not increased
+6d64146153bb  review the two examples I've printed in \transfer\261204_fdm3_voting_draft.xlsx, and come back to me with feedback. you can investigate any of the columns in the spreadsheet if you want
+90d9662ae0b0  come back to me with feedback
+a212b21df84e  I've only noted the ltf-oracle interactions. the same logic is applied to the htf-oracle data.
+ebf708f74c77  the htf-lo range is ws20-29. geq30 is the ws30/45/60/90/120/240 columns - the geq30 reductive vote is either 0 or -1, regardless of how many geq30 columns are triggering
+147ab99c355b  the htf-lo range is ws20-29.
+7dc727146624  geq30 is the ws30/45/60/90/120/240 columns
+ac1c77d9c76e  the geq30 reductive vote is either 0 or -1, regardless of how many geq30 columns are triggering
+f0e4808da22e  a trade that is LONG needs (alongside the other voters) a count of negative `divpm-r-diff` diffs to support a `rev-trade`
+835a195651e3  I see the issue. """if the diff is less than 1.0/2.0,""" is in the 'last-1r-diff' section of the spec
+b8be5fb8021f  I see the issue.
+dd19bf6ea15f  if the diff is less than 1.0/2.0,
+922ff051a6ef  define "counts for nothing". use simple terms
+2980d670a54f  only divpm r diff values < 0 are included for the vote
+2207e58cb6ad  these two together tell me that you might be holding biases - have a quick mental check and let me know
+d56c213da8a5  these two together tell me that you might be holding biases
+52c19a783daf  these are my eyeball errors - the "your text" column is correct
+c3ad63c06a8d  "geq30 divpm-r-diff" is dropped as a voter
+e1bf7257dc59  one question on this: are the +5.1 and +2.0 diffs the reason for '-2'?
+6df8ebf9698f  are the +5.1 and +2.0 diffs the reason for '-2'?
+5ee936976f59  yes thanks. I've made some mods while we were wotking, so it might be correct already. retain the formulas - the follow tasks will rely on them.
+1acc53a0d6b5  retain the formulas - the follow tasks will rely on them
+d040f06b244c  what would the two sums be without the slack?
+3e6c4b1473ad  let's set the slack vars as knobs, and set them both to zero. then change the ""htf lo: divpm r diff" weight from 1 to 2 and publish the updated xls. we'll keep the filename static
+6b73acfa660d  let's set the slack vars as knobs, and set them both to zero.
+792c3ce702eb  we'll keep the filename static
+163a18afc020  change the vwap for 1420 from 3 to 0
+bd403cc9b91e  the knobs should go in fdm3, but don't rebuild yet - it can wait
+4b8268c76a17  what can you derive from the other columns in the spreadsheet? the aw flips, b9 jumps, x crosses, all have a lookback range that I've eyeballed. see what you can figure out, then we can talk about next steps
+5311eb107770  the aw flips, b9 jumps, x crosses, all have a lookback range that I've eyeballed.
+1642fd934de3  see what you can figure out, then we can talk about next steps
+2ef3c3de3638  the reason I changed the vwap for 1420: it was the vwap line that I applied to the vote, but the actual mech behind the 'vwap' column needs to see either a high/low line being crossed (high for long, low for short)
+79158985a199  needs to see either a high/low line being crossed (high for long, low for short)
+441eb09eb1b8  individual lookbacks, all as knobs. use the most restrictive values that support 16:55's current excel row
+325873bf7ce5  the exceptions: vwap is a 4 minute lookback, ws5/10/15 oob is a 2 minute lookback
+f1d036dd1153  vwap is a 4 minute lookback
+67501da5a557  ws5/10/15 oob is a 2 minute lookback
+780e707278ca  a voter counts each line once
+0f2514241d64  high line. yes: the hi u band for a long, the lo l band for a short
+a619b16c862a  the hi u band for a long, the lo l band for a short
+dae79c733626  aw flip and b9 jump: any ws{TF} line. context: the g{TF} lines are used for grooming the rev-trade event
+c14ec7ba4fec  the g{TF} lines are used for grooming the rev-trade event
+f67a393bbbd3  x-cross: ws2-ws30
+6dd24cbfdf88  ltf aw flip = 1 min
+738c67aef810  ltf x-cross = drop ws1
+514ea320907a  htf b9 jump = 2 min
+44c7956e3a70  vwap at 08-29 1655. I see `hi u: +0.74`, coloured green. this is what I'm basing the vwap trigger on
+6641d1103683  ignore qws for now
+3e5739df661a  we'll use ws4 vwap. I'm not sure if it will change to ws5 so let's make it a knob
+0f0fa472f943  we'll use ws4 vwap
+711f0b252b02  yes, update the sheet and keep the formulas
+fef49f315f30  then we're going to collect data on a LONG walk from 08-31 0400 to 1630. sample at each (long checkpoint + 90seconds)
+f33ba446b745  sample at each (long checkpoint + 90seconds)
+40fb134e203b  looking good. what would 08-31 0814 produce?
+dbf47432ef0a  recreate the test 08-31 walk. this time you'll use the checkpoints without the additional 90s. report back in a onscreen table that shows the summed votes for the existing walk, and this new walk
+97ef6b33129a  I've added a walk rules sheet to the spreadsheet. review and advise
+b7007c592fd3  add a column on the first sheet next to timestamp, showing the offset from checkpoint. keep the highest value vote sum timestamp and drop the others
+d644c31be13b  ignore my 5s requirement for now. we'll stick to the existing rows
+8affa7be938f  drop row 3. update rule 4 to state "rule #2 applies", and turn rule 4 into rule 3
+498706691fe9  the " at least 5 lines of ws4-15 + ws20-30 printing..." rule: it replaces the existing "more then 5 of ws1-15..."
+a0724e22f888  let's make the rule ex 8/92 (to honour the existing rule's intent). {knob:5, 'fdm3-cp-892-override-count'} and (100 - {knob:8,'fdm3-cp-892-override-fence'}). note the standard fence knob format
+3a08625e13b3  note the standard fence knob format
+a6e1afb46f54  closed it, go ahead and save
+2e67b9d784cd  yes, build the ex-8/92 checkpoint on a spare port
+c83e68cac865  I'm going to apply conditional formating on the summed vote column. will that impact your work?
+3a1191e10d5c  I've added a filter and moved all headings to top-row, and set my custom ts format in colA
+182fd8cc120c  create the long walk for 08-29 to 0831, full days
+8182f67b77a4  add this folder to the allowed working directories
+8879e6273714  there's a new 'profit able' column D.  it will carry a 'x' if the ts is profitable.  you might want to store them in a db so that you can quickly recreate colD after each walk
+dc7494853807  at each checkpoint, test the 90s before the checkpoint.  eg 08-29 06:00:30 cp, start testing at 05:59:00.  if the highest summed vote is found in the checkpoint's lookback, then report the offset with a minus sign and print the summed-vote at the checckpoint ts (to keep it causal)
+a3b0f92f7dc6  you'll want to point out that the highest summed-value isn't available until 90s after the cp.  I'm aware of that lookahead-bias - it doesn't change the requirement
+32937f37ba96  order the time column in ts ascending
+a656c2f0c5c8  08-29 10:22 and 10:22:30.  the proximity of these two checkpoints violates the ~1 minute minimum cp separation.  lets add that as a formal rule now.  I think the allowed gap is too small - make it 120s
+dd9aeed6ab06  formalise and add to the walk rules sheet
+873489f53792  if an abnormally large diff prints (when compared to recent diffs) in one row, then delay voting
+4d068df3d582  because ltf line values dropped so dramatically, as seen in the divpm r diff across both ltf and htf oracles, the voting decision is delayed for {knob:3,'fdm3-fifo-vote-delay'} minutes.
+faf79a16835b  if more than {knob:15,'fdm3-large-diff-min-lines'} lines across ltf and htf show a diff that is > {knob:12,'fdm3-large-diff-min-diff'} in a single row
+13e38710b636  -lookback 6 hours to hunt for row-pairs that are have the same min/max/mean (+/-10% tolerance)
+1df8fcf01199  -if more than 2 matches are found in the 6 hour lookback
+0df5535c443d  --the diff is not abnormal
+5c2cf37b8598  most lines
+e53a80c936e2  the vote is created after the delay, eg 1421
+6bf9ada0c37a  create the vote
+c508fbc2f82c  create the vote.  this allows for all voters to contribute, as opposed to relying only on the  divpm ws1r diffs output
+21658c9d3801  that fixed it. thanks!
+8ea628d7fa0f  I've added a rule #6
+43d448c6255f  switch 8793
+71ec315fe14d  your choice on the labels.  follow the existing format and style
+1fedd6968142  example 08-29 1427
+d691a3560f81  IF >=5 HTF low lines are printing {last-val}|1 or {last-val}|2
+38d76cdc7b60  -walk to the next checkpoint
+0d6d8e2316e8  restrict rule 6:  drop the |2 qualifier
+7643f8b9a7a0  drop the |2 qualifier
+67fb7b5f16d5  rename 'the walk' to 'pre-rule6 walk'
+a2a4b977deaf  create a new 'the walk' sheet that carries the rules1-6
+1cee05260ff9  rename the 'not in use' column to 'rules WIP`.  there are rows that I think should be on the 'x' list, but they aren't showing a usable summed vote.  I'll use the rules WIP column to bring these checkpoints into the sheet's filter.  these values/marks will need to be in your backing db table
+1825033e8e4f  rename the 'not in use' column to 'rules WIP'
+62b02d3d98b6  these values/marks will need to be in your backing db table
+a6002d6fc027  'the walk' updates:  freeze panes on A3 (so that rows 1 and 2 are fixed), and set G3 from 0 to 1.  colG has conditional formatting
+c346939b6e3a  add 09-01 to the walk.  leave the excel filter disabled
+301fef58f088  leave the excel filter disabled
+ff3ca2cb40ce  I see a problem with the |1 prints.  I've been reading the continuing {line-value}|1 as a sign that the line's value was increasing (or decreasing for a short).  I see now that I'm wrong - it's printing |1 when the line is static
+ba896b9d82d0  if you were to query ws20's line values between 08-31  1835 and 1845, would we see the line's values advancing if we weren't rounding?
+73af40dc2ebc  it's printing |1 when the line is static
+5eb690e42662  is there some rsi magic that you can use to tell if the line is still advancing?
+fb837f61f56a  if I'm reading you correctly, we can augment the top line data using the stoch rsi line's rsi values, which will give us the precision we need to target the market's peaks and troughs
+8c9e1facd71b  the ws1 OHLC high prints on 08-31 1844, and that is where the market's pivot sits
+ce8330ce03bd  we'll update the top row for both ltf and htf oracle
+9478151132f8  the row's new text will print the rsi augmentation, and the "bars since last extreme was printed"
+ff58a2112c16  the count will reset to 1 only when a higher (for long, lower for short) rsi value prints, using 2dp
+2cb260a60570  the only thing I'm not clear on: does it matter if pin is free or stuck?  if so, give me a simple worded breakdown of the options and potential outcomes
+0fd4cf74a7c4  higher than what? the row before
+7c73cd1fc2ac  --which ever prints earliest, so long as it's a secured value.  the sooner we get the print, the sooner we can make decisions
+c385ad352a02  -I think we still need the reset process. without it, the last extremum for both long and short will retain, making the top row data contextless
+7c7ab06ce12e  use C
+d52779862116  switch 8793 /8796 to the RSI top line build.  then update the walk using the existing rule 6.  share a onscreen table that shows the rule 6 diffs now that we have the updated top row
+44540a69532f  dump the previous xls into the transfer folder.  rename it to avoid collision
+cd07dc20202c  it was wrong of me to make rule 6 a gate on the checkpoints. rule 6 should be a voter, so that the checkpoints can be validated using the same method as the other voters
+0a7a131680d8  can you find a way to turn rule 6 into a column on the spreadsheet?  give it a weight of 10, and print a -1 in each row that is now "skip" (in the "new rule 6" of the checkpoint table).  this new column will sit to the right of "rules WEIP"
+ee7119f6dc42  I've made a few changes in 261204_fdm3_voting_draft_rule6_voter.  please incorporate them
+8e6d85d0b977  I have a correction to apply to "divpm r diff" calcs.  earlier, you asked me how +0 should be handled - the answer I supplied was wrong.
+2c5fd2dc62d7  --if there are more cells in the previous row that are printing positive diff values (eg +1|{line-val}) than negativce diff values (eg -1|{line-val}) (when compared against the current rows cells), then +0 on the current row means downward.
+fa50ca58159c  --if there are more cells in the previous row that carry a negative diff, versus the count of  positive diff cells in the same row, then +0 on the current row means updward
+8e8146f5300d  example: the LONG 09-01 1151.  this corrected mech now means that the count in "htf lo: divpm r diff" should be 0 not -10, and for "ltf hi: divpm r diff", the count should be -1 not -4
+746a6448938c  I was looking at the previous row on ltf (11:50:30)
+3026437e4e1c  what difference does it make, and why?  simple terms
+667293e32bc1  I don't know - can you find me 3 examples?
+8c97ea0d36e7  that doesn't make sense.  we recently stopped gating the checkpoints when rule 6 became a voter.  why would the chgeckpoints move?
+3db38bcbb7a2  ok - if my marks still belong to a cp, then you should be able to line them up with the new offsets
+74a8aca65788  thanks for lining them up.  re the tie - flip a coin.  if it proves to be wrong, then we'll pick it up as we walk
+9eb72ec6fa49  re the tie - flip a coin.  if it proves to be wrong, then we'll pick it up as we walk
+9aac40a2ccbb  between 09-01 0549 and the gated div/pm row at 0615:30, ws5, ws10, ws90, ws120 have both reversed after being high oob.  this will allow the 0615:30 row to act as a checkpoint.  this checkpoint conversion is one-use only, I think... we don't have enough data yet to be sure
+e41e8c2486ff  the key requirement this mech needs to override the checkpoint's gates:
+b3a90b68fdf3  -ws5 and ws10 are oob on the trade's side at or after the last checkpoint (0549)
+229ca1086c81  -at least one geq30 line has reversed, following the ws5 and ws10 reversals
+27212d44f1b4  for good measure, add a 'ws5/ws15/geq30 combo' column with weight 10, and print a 1 in the cell
+965fec4a8045  my notes are all in C:\Users\Administrator\Documents\__transfer\261204_fdm3_voting_draft_rule6_voter.xlsx.  save it as '261204_fdm3_voting_wip.xlsx', our new working doc
+fefe2f07a18e  --this is fine.  look at the charts drawn in 261204 fdm3 votes and momo charts.xlsx: you'll see that the geq30 lines interact with (push and pull) each other alongside the interaction of ws5/ws10/ws15. you'll also see that the geq30 lines don't always make it to full oob, so I'm fine with an ex-23-fence for the line to reverse in.  typically when ws5 and ws10 leave oob, at least one geq30 line will follow them
+8149b81eca3e  I'm fine with an ex-23-fence for the line to reverse in
+2d65e44fcd2c  I'm not using the AW flips - the reversal is based on the raw per-row r line values between the 0549 cp and the 0615 cp.  in this case, the lines are straight down.  I see a potential case where the lines might follow an arc (ie geq30 line goes further away from 50 after the first cp, before reversing)
+38bb3075f90d  the reversal is based on the raw per-row r line values between the 0549 cp and the 0615 cp
+fc5bf851b530  geq30 line goes further away from 50 after the first cp, before reversing
+d00f1b5d55d3  this checkpoint conversion is one-use only, I think
+93c00179a815  ws5 and ws10 are oob on the trade's side
+d2b9ebc9d802  drop ws240 from the geq30 lines.  if qws120 and qws240 are tagged as geq30, drop them also
+40fa3b57bb41  drop ws240 from the geq30 lines
+ff45eaf62b35  I think the difference is that the geq30 lines are all in sync.  in the 09-01 0618 signal, ws60/90/120 all print lower r values between 0549 and 0618. in the 08-29 signal, ws60 has increased between 1501 and 1607
+8491bc3adbcd  the geq30 lines are all in sync
+8518a8d9e2c4  ws60/90/120 all print lower r values between 0549 and 0618
+a058be0afaa3  ws60 has increased between 1501 and 1607
+a3b31b08b424  I'd argue (baselessly) that the 09-01 0615 ws30 and ws45 lines were never included because they are both infence at the time of the ltf signals
+5ab276106a5c  I think you could measure this across the "ws5/ws10/geq30 combo" list - you have the pivots available to you via vwap, so you can check if the combo-created long signals are facing a >1.3% MAE before the MFE leg
+dac0a2e2bab1  check if the combo-created long signals are facing a >1.3% MAE before the MFE leg
+8d4bc6bdcf90  I think you are opening longs in this table, which is not what the spreadsheet is doing.  the spreadsheet data is closing the long trades
+33bc8a8cd84c  the spreadsheet data is closing the long trades
+0288e8c7a3a7  if the last was 0007, shouldn't the 0022 divpm row be converted?
+deae7081f5b1  for all of the "ws5/ws10/geq30 combo" qualifiers, how many survive if the checkpoint conversion can only apply to the next sameside div/pm row ?
+12dd165b1068  how many survive if the checkpoint conversion can only apply to the next sameside div/pm row
+c0ea5c30b6f2  what scores would you print for the SHORT checkpoints at 08-31 0424 and 0417:30?  offsets included
+454e7d76c863  --enforce conversions on the first div/pm row only
+12991e8cfb9f  enforce conversions on the first div/pm row only
+8282996d251d  create the short results for the 08-29 to 09-01 full days and drop them in the wip file
+27e4f46afe8d  print the short walk on the "the walk" sheet.  ie long and short on the same sheet
+e2cd7b7fb315  I've added a few columns for my notes, and added a specific marks column so 'profit able' has a single purpose
+6cd0c16244cd  allow a 120s offset and rewalk both the long and short trades.  I've placed a conditional format on the trade-dir column
+a5a1b2dec156  allow a 120s offset and rewalk both the long and short trades
+37ca9668e9ab  allow a 120s offset
+3328455b7632  --no, but that's a good idea
+f2bc3567423b  no, but that's a good idea
+9f6a9577366d  -for the ~duplicates, retain the highest summed vote data.  context:  in the realworld, the rows will accumulate votes only until the sum passes a (not yet set) threshold
+ab25d8d02d41  for the ~duplicates, retain the highest summed vote data
+cfe68424053f  in the realworld, the rows will accumulate votes only until the sum passes a (not yet set) threshold
+753376db7007  for long 09-01 0550, the htf lo: last 1r diff count is -10 because of the high '+0' count
+12067bf87e74  I derived a method to decide if +0 is up or down, and now I see that it is not working as expected.  we need to enhance the mech so that +0 is more correct
+8fc4d0decbcd  add this layer: for each last 1r diff that prints +0, look to the rsi values (printed in row 1) for guidance.  if the last 3 rows (3min for htf, 90s fo ltf) show a pattern of decreasing values for most of the lines, then +0's direction is downward.  inverse for a pattern of increasing values
+87d0c018c7ab  for each last 1r diff that prints +0
+9e29574296ac  you'll want to update the spreadsheet.  let me know when you want to take control of it
+f8c558d39889  I was wrong - my eyes were looking in the wrong place.
+88d0c32b708f  -move the "htf lo: divpm r diff " column to the left of ""htf lo: last 1r diff ws20-29"
+f6bf15f53f7b  move the "htf lo: divpm r diff " column to the left of ""htf lo: last 1r diff ws20-29"
+533ecff90141  -I've set the weight for ":ws5/ws10/geq30 combo" to 15
+26c387e42a5f  -I want to see if the RSI transitions have a value to us. add 5 new columns to the left of summed vote
+05726e7acbdc  I want to see if the RSI transitions have a value to us
+ff9b363e2770  add 5 new columns to the left of summed vote
+e396187f8ce8  -the weight on col2-5 is 2
+951715e70a01  the weight on col2-5 is 2
+3f27dfab8219  -'rsi-augd sum vote' prints the sum of col2-5 + 'summed vote'
+d7232c96d5bb  'rsi-augd sum vote' prints the sum of col2-5 + 'summed vote'
+5e6cb3739966  for the columns,'aligned' means: if trade is short and rsi is mostly printing a downward plot for the band, over the last 3 rows, print a -1.  this is the same reductive logic as the divpm r diff and last 1r diff columns
+3d6dfe11fe7a  if trade is short and rsi is mostly printing a downward plot for the band, over the last 3 rows, print a -1
+a0009c1ec2f1  mostly printing a downward plot for the band
+325a08600397  **inverse is true for a LONG trade and rsi printing mostly upward
+c1252702ac75  inverse is true for a LONG trade and rsi printing mostly upward
+5ebd155d3ead  the rsi values (printed in row 1)
+82d8600c37a3  the last 3 rows (3min for htf, 90s fo ltf)
+fda522f14ea4  mostly
+11b66ec55621  move 'summed vote' to the left of 'rsi-augd sum vote'
+1ec558a60b5d  go
+1947b85ed086  I've moved profit able, and added a diff column for the rsi alignment tests
+8cb211a13e8a  -TASK: add a rule/voter column: ws15 & ws10 are pegged on target-side and ws1/ws2 are already leading (have left oob), AND >=1 geq30 last-1r-diff value (compared against the r value) is supporting the direction of ws1/ws2
+7ad987debbed  add a rule/voter column
+a3b25d09626d  ws15 & ws10 are pegged on target-side
+deecd2565f6f  ws15 & ws10 are pegged
+517147057774  pegged on target-side
+b64358676ef4  ws1/ws2 are already leading (have left oob)
+74736d5e67cf  have left oob
+d9fd89befe2f  >=1 geq30 last-1r-diff value (compared against the r value) is supporting the direction of ws1/ws2
+ece77b7aa661  --I can also see two lower htf lo lines behaving similarly to ws10/ws15.  add that requirement to the mech
+cc48ca0b0245  I can also see two lower htf lo lines behaving similarly to ws10/ws15
+4dbacbed521b  two lower htf lo lines behaving similarly to ws10/ws15
+87a2b6097382  two lower htf lo lines
+3ff99b463f49  add that requirement to the mech
+f402388a0023  --the geq30 lines that are printing an upward last-ws1r-diff (at 1026) are ws60,ws120
+42aa36825ade  the geq30 lines that are printing an upward last-ws1r-diff (at 1026) are ws60,ws120
+cb5e2798be22  -weight 8
+59e252d76dbb  weight 8
+b70859e8f91a  -rule name: 'mixed-geq30 + hband-r-rev'
+c06cc83b5596  mixed-geq30 + hband-r-rev
+69b8ad967498  let's build this one - consider all the work that we've done on this dataset already so that you have a good idea of how the requirements are derived, then ask me to fill any gaps
+d961856c142f  ask me to fill any gaps
+499c3b5e98d3  pegged level. 8 is good for ws10 and ws15.  oob is fine for the HTF lines
+a0fc5d7ae167  8 is good for ws10 and ws15
+f979779c77c2  oob is fine for the HTF lines
+6eaf97c75d95  pegged hold.  I don't think we need a min hold - this can be adjusted in the future if needed
+8986cdb7a454  I don't think we need a min hold
+c94668661e39  3, option B.
+8fcb3547c195  4, option A.
+e1c14ddd324f  5, clear it
+f48621674ad5  sidegig:
+92dfbf6b0243  add 09-02 and 09-03 to the walk window
+a5cc5e3f97cd  sidegig: add 09-02 and 09-03 to the walk window
+eede27fae909  I refer to geq30 being stalled, and now I need to validate my eyeballing. can you help me?
+77f0e70e46d0  example: 09-01 0716, for both htf (all) and ltf(hi band), you'll see that many of the "last ws1r up" and "last ws1r down" values match on their third values
+06180980df7c  many of the "last ws1r up" and "last ws1r down" values match on their third values
+b5bc5175946e  eg ws22 == (45,45), ws23 ==(44,44), ws24 ==(54,54), etc.  the other lines in htf that have a last-value match are 26,27, 29, 45, 90, 120, 240
+05f1571da737  the ltf high-band examples: ws11 and ws13
+91ae7a34de0c  that would be good, thanks.  create two columns next to marks, one will count the htf stalls, and the other will count the ltf(hband) stalls
+cef74e3c2463  create two columns next to marks, one will count the htf stalls, and the other will count the ltf(hband) stalls
+4369b11f43e9  one will count the htf stalls, and the other will count the ltf(hband) stalls
+c994833923da  htf stalls
+4664ab985060  ltf(hband) stalls
+54c19a2ad7b7  I've reduced the font in "marks"
+82eba0829965  what is the current line config for `r`?
+e9d62ea4601e  additional checkpont divpm gate mech:
+95c41bae3673  example 09-01 0932 short divpm row
+d2c4a643bb2f  if the (last of the three-latest-ws1r) flips to a new value between divpm rows, eg 0914
+fedd24f749f7  -keep walking
+9a703df83536  -if the walk reaches a div/pm row that is not a checkpoint
+3a6c1015baac  if the walk reaches a div/pm row that is not a checkpoint
+9e82ead636d5  --if the "htf lo: last 1r diff" and ""htf lo: divpm r diff" values are higher than the previous checkpoint
+6531072007ef  values are higher than the previous checkpoint
+49c139c6e3c2  eg 0905 was the last short checkpoint, the values were -8 and -10.  the 0932 div/pm row is printing -2 and -2 (eyeballed)
+b8e655281341  ---convert the div/pm row to a checkpoint
+aee7374c8e97  convert the div/pm row to a checkpoint
+186b8bb7d143  label this mech 'dp-honor-htf-1r-rev'
+cd9530b277ce  dp-honor-htf-1r-rev
+3ec65c76211f  --the conversion has immediate impact: at the conversion, insert the row in the spreadsheet and sum the votes. eg 0932 will become a row
+4394368bdba1  the conversion has immediate impact: at the conversion, insert the row in the spreadsheet and sum the votes
+e99cfe542d68  the conversion has immediate impact
+3ff2751aa561  at the conversion, insert the row in the spreadsheet and sum the votes
+ac6f30f08e2b  eg 0932 will become a row
+dcd418f8d6a0  use the sameside line for calculations (the same logic as the current mech that produces the last 1r diff values)
+7c4743464374  use the sameside line for calculations
+99a8c0221c40  no need for the highlights to return
+dac703f0ad1d  define "converted rows"
+d9549abed920  Choice 2, converted rows that print after the conversion:
+759442c40d62  how can that print "after the conversion:"?
+279e11b5ad06  why are you changing offsets?  use simple terms
+c0917b3b4aa0  why are you changing offsets?
+50470169756a  I wasn't calling it out as a mistake - I wanted to understand the logic you used to create this "Here are the 32 DIV/PM rows that 'dp-honor-htf-1r-rev' made checkpoints and where rule #2 moved the sheet row later." table
+e4869d26aef9  I wasn't calling it out as a mistake - I wanted to understand the logic you used to create this
+83fdf8a4068d  I wasn't calling it out as a mistake
+758d3fba2909  --now I understand why you see it as a mistake.  I agree, summing different offsets isn't correct behaviour
+a17aff799df0  now I understand why you see it as a mistake.  I agree, summing different offsets isn't correct behaviour
+fa53fb8839ae  I agree, summing different offsets isn't correct behaviour
+c15836444401  what I'm looking for is the most strict/most restrictive mech that produces my example, then we can apply that mech to the walk
+5026a27ba181  -I've confused you somehow.  I want 0932 to be a checkpoint, so that it will create a row
+c294862fa0c6  I've confused you somehow.  I want 0932 to be a checkpoint, so that it will create a row
+8a30ba2cf200  here's my note on that
+cc87ac665720  gotchya.
+f3e632d5dc55  yes thanks.  add a column to the left of the timestamp to show if a row  was created by this mech
+91c92abd096b  add a column to the left of the timestamp to show if a row  was created by this mech
+5669c71c7c4c  gate on a minimum of 2 `D`'s.  eg these (and more) will be removed:
+ecbc07cb77d3  gate on a minimum of 2 `D`'s
+f0d4e9141be5  looks good - thank you.  bank everything, update docs if you need to and commit push all files
+7e5f114dc44c  bank everything
+59826bab0388  looks good - thank you.
